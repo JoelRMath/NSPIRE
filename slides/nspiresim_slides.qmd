@@ -1,0 +1,573 @@
+---
+title: "Optimizing HUD NSPIRE Scores With Simulated Inspections"
+subtitle: "Insights from 1,000+ Virtual Inspections on Timing, Staffing, and Predictability"
+author: "Joël R. Pradines, Ph.D."
+date: today
+title-slide-attributes:
+  data-background-gradient: "linear-gradient(to bottom, #2780e3 0%, #2780e3 2.5%, #ffffff 2.5%, #ffffff 100%)"
+format:
+  revealjs:
+    theme: [simple, custom.scss]
+    controls: true
+    slide-number: true
+    history: false
+    hash-type: number
+    width: 1280
+    height: 800
+    max-scale: 4
+    margin: 0.04
+    center: false
+    fig-dpi: 300
+    footer: "Operations Research Prototypes · NSPIRE Inspection Simulator"
+---
+
+```{r}
+#| label: setup
+
+library(ggplot2)
+library(dplyr)
+library(scales)
+library(patchwork)
+library(here)
+
+# Cosmo-aligned palette
+col_blue  <- "#2780e3"
+col_dark  <- "#2c3e50"
+col_amber <- "#e69500"
+col_red   <- "#d9534f"
+col_green <- "#28a745"
+
+theme_slide <- function(base_size = 15) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title       = element_text(face = "bold", color = col_dark, size = base_size * 1.1),
+      plot.subtitle    = element_text(color = "#555555", size = base_size * 0.85, margin = margin(b = 10)),
+      axis.title       = element_text(face = "bold", color = "#373a3c", size = base_size * 0.88),
+      axis.text        = element_text(color = "#373a3c", size = base_size * 0.82),
+      legend.position  = "bottom",
+      legend.title     = element_blank(),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "#eeeeee")
+    )
+}
+```
+
+## Balancing Timing, Staffing, and Unit Variability
+
+Preparing a property for a HUD NSPIRE inspection means balancing three constraints at the same time:
+
+:::: {.card-grid}
+::: {.card}
+[1. Plan for Time & Capacity]{.card-title}
+
+Matching crew capacity to the prep window lets teams cover both high-priority safety items and routine fixes at a sustainable pace.
+:::
+
+::: {.card}
+[2. Freshness of Repairs]{.card-title}
+
+Apartments are active living spaces. Completing prep too early gives everyday wear time to resurface before inspection day.
+:::
+
+::: {.card}
+[3. Random Unit Sampling]{.card-title}
+
+HUD evaluates a **random sample** of units. High wear concentrated in just a few apartments can significantly swing the final score.
+:::
+::::
+
+::: {.callout-box}
+**The goal:** Pair on-the-ground maintenance expertise with virtual dry runs to map out realistic timelines, staffing buffers, and inspection priorities.
+:::
+
+## How One Simulation Works {.compact}
+
+We fix a **scenario**—crew size, days before inspection, and the proportion of defects identified during the pre-inspection walk. One simulation then runs in four steps:
+
+1. **Random Defects & Repair Times:** Across the 50 units, where defects occur, their type and severity, and how long each fix takes are **randomly** drawn.
+2. **Repairs:** Technicians work through the identified defects within the allotted timeline and crew capacity, including transit between units and short breaks.
+3. **Sequence:** Execution **order** follows rules tied to each defect's type and severity—required trade order, curing wait times, vendor times, and safety priority.
+4. **HUD Random Sampling & Scoring:** A **random** subset of units is selected and scored under NSPIRE rules, yielding **one** final score.
+
+::: {.callout-box}
+**Two pieces drive simulations:** fixed **sequence rules** and **random variations** (defect locations, repair times, and HUD's unit draw)—producing a unique outcome (time and score) for each simulation of a fixed scenario.
+:::
+
+## Inside One Simulation: Sequence, Severity & Timing {.small-title}
+
+Each task follows fixed **sequence rules** and **random severity & timing**:
+
+```{r}
+#| label: sequence-and-door
+#| fig-width: 10.5
+#| fig-height: 3.7
+
+# --- Left panel: Sequence example (Wall Damage) ---
+steps <- data.frame(
+  y     = c(4, 3, 2, 1),
+  label = c("1. Fix Plumbing Leak",
+            "2. Patch Drywall",
+            "3. Wait to Dry",
+            "4. Paint Wall"),
+  fill  = c("#f4f8fd", "#f4f8fd", "#fff8eb", "#effaf3"),
+  bar   = c(col_blue,  col_blue,  col_amber, col_green),
+  txt   = c(col_dark,  col_dark,  "#7a4f00", "#1e6032")
+)
+
+arrows_seq <- data.frame(
+  y_start = c(3.67, 2.67, 1.67),
+  y_end   = c(3.33, 2.33, 1.33)
+)
+
+p_seq <- ggplot() +
+  geom_rect(data = steps,
+            aes(xmin = 0.02, xmax = 0.98, ymin = y - 0.31, ymax = y + 0.31, fill = I(fill)),
+            color = "#dddddd", linewidth = 0.6) +
+  geom_rect(data = steps,
+            aes(xmin = 0.02, xmax = 0.065, ymin = y - 0.31, ymax = y + 0.31, fill = I(bar))) +
+  geom_text(data = steps,
+            aes(x = 0.12, y = y, label = label, color = I(txt)),
+            hjust = 0, fontface = "bold", size = 4.4) +
+  geom_segment(data = arrows_seq,
+               aes(x = 0.50, xend = 0.50, y = y_start, yend = y_end),
+               color = col_blue, linewidth = 1.0,
+               arrow = arrow(length = unit(0.20, "cm"), type = "closed")) +
+  coord_cartesian(xlim = c(0, 1), ylim = c(0.55, 4.45)) +
+  labs(
+    title    = "Sequence: Wall Damage",
+    subtitle = "Each step waits on the previous one"
+  ) +
+  theme_void(base_size = 14) +
+  theme(
+    plot.title    = element_text(face = "bold", color = col_dark, size = 15, margin = margin(b = 3)),
+    plot.subtitle = element_text(color = "#555555", size = 11.5, margin = margin(b = 6)),
+    plot.margin   = margin(2, 12, 2, 2)
+  )
+
+# --- Right panel: Severity & repair time (Unit Front Door) ---
+pert_scaled <- function(id, a, m, b, height, col) {
+  alpha <- 1 + 4 * (m - a) / (b - a)
+  beta  <- 1 + 4 * (b - m) / (b - a)
+  xs    <- seq(a, b, length.out = 200)
+  ys    <- stats::dbeta((xs - a) / (b - a), alpha, beta)
+  data.frame(
+    id  = id,
+    x   = xs,
+    y   = (ys / max(ys)) * height,
+    col = col
+  )
+}
+
+door_cases <- data.frame(
+  id     = 1:4,
+  box_x  = c(13, 40, 67, 104),
+  a      = c(0.5, 17, 39, 80),
+  m      = c(2.5, 23, 50, 100),
+  b      = c(6.0, 30, 63, 128),
+  height = c(0.95, 0.72, 0.48, 0.36),
+  label  = c("~95%\nDoor is fine",
+             "~3%\nReset hinge\nsprings",
+             "~1%\nBroken\nlock",
+             "< 1%\nReplace\ndoor"),
+  col    = c(col_green, col_blue, col_amber, col_red),
+  fill   = c("#effaf3", "#f4f8fd", "#fff8eb", "#fdf5f5")
+)
+
+curves_df <- do.call(rbind, lapply(seq_len(nrow(door_cases)), function(i) {
+  r <- door_cases[i, ]
+  pert_scaled(r$id, r$a, r$m, r$b, r$height, r$col)
+}))
+
+r4 <- door_cases[4, ]
+r4_avg <- (r4$a + 4 * r4$m + r4$b) / 6
+r4_marks <- data.frame(
+  x     = c(r4$a, r4_avg, r4$b),
+  label = c("Best", "Average", "Worst")
+)
+
+p_door <- ggplot() +
+  geom_rect(data = door_cases,
+            aes(xmin = box_x - 11.5, xmax = box_x + 11.5,
+                ymin = 1.44, ymax = 2.08, fill = I(fill)),
+            color = "#dddddd", linewidth = 0.6) +
+  geom_rect(data = door_cases,
+            aes(xmin = box_x - 11.5, xmax = box_x + 11.5,
+                ymin = 2.02, ymax = 2.08, fill = I(col))) +
+  geom_text(data = door_cases,
+            aes(x = box_x, y = 1.73, label = label, color = I(col)),
+            fontface = "bold", size = 3.7, lineheight = 1.0) +
+  geom_segment(data = door_cases,
+               aes(x = box_x, xend = m, y = 1.42, yend = height + 0.06, color = I(col)),
+               linewidth = 0.9,
+               arrow = arrow(length = unit(0.18, "cm"), type = "closed")) +
+  geom_polygon(data = curves_df,
+               aes(x = x, y = y, group = id, fill = I(col)),
+               alpha = 0.22) +
+  geom_line(data = curves_df,
+            aes(x = x, y = y, group = id, color = I(col)),
+            linewidth = 1.15) +
+  geom_segment(aes(x = r4_avg, xend = r4_avg, y = 0, yend = r4$height),
+               color = col_red, linetype = "dashed", linewidth = 0.7) +
+  geom_point(data = r4_marks, aes(x = x, y = 0), color = col_red, size = 2.4) +
+  geom_text(data = r4_marks, aes(x = x, y = -0.14, label = label),
+            color = col_red, fontface = "bold", size = 3.3) +
+  geom_segment(aes(x = -2, xend = 135, y = 0, yend = 0),
+               color = "#555555", linewidth = 0.85,
+               arrow = arrow(length = unit(0.18, "cm"), type = "closed")) +
+  annotate("text", x = 2.5, y = -0.14, label = "0", color = "#555555", fontface = "bold", size = 3.6) +
+  annotate("text", x = 67,  y = -0.32, label = "Repair Time",
+           color = "#373a3c", fontface = "bold", size = 4.2) +
+  coord_cartesian(xlim = c(-3, 137), ylim = c(-0.39, 2.16)) +
+  labs(
+    title    = "Severity & Time: Unit Front Door",
+    subtitle = "Each issue has a chance of occurring and its own range of repair times"
+  ) +
+  theme_void(base_size = 14) +
+  theme(
+    plot.title    = element_text(face = "bold", color = col_dark, size = 15, margin = margin(b = 3)),
+    plot.subtitle = element_text(color = "#555555", size = 11.5, margin = margin(b = 6)),
+    plot.margin   = margin(2, 2, 2, 12)
+  )
+
+p_seq + p_door + plot_layout(widths = c(1, 1.7))
+```
+
+::: {.callout-box}
+**Outcomes vary:** Rare, severe issues span a wider range of repair times—so no two simulations play out the exact same way.
+:::
+
+## What We Learn With 1,000+ Simulations Per Scenario {.small-title}
+
+Holding **one scenario** fixed, 1,000+ simulations show the **range** of scores—estimating both the **expected score** and the **failure risk**:
+
+```{r}
+#| label: many-simulations
+#| fig-width: 10.5
+#| fig-height: 3.7
+
+# --- Illustrative 1,000-simulation dataset for one fixed scenario ---
+set.seed(42)
+sim_scores <- pmin(99, pmax(44, 100 - stats::rbeta(1000, 2.8, 7.2) * 85))
+exp_score  <- mean(sim_scores)
+n_fail     <- sum(sim_scores < 60)
+fail_pct   <- (n_fail / length(sim_scores)) * 100
+
+# --- Panel 1 (Left): Individual simulations vary ---
+sims <- data.frame(
+  y     = c(4, 3, 2, 1),
+  title = c("Simulation #1", "Simulation #2", "Simulation #3", "… up to #1,000"),
+  score = c("88", "77", "56", "Combined →"),
+  ssize = c(4.8, 4.8, 4.8, 3.3),
+  note  = c("Quick fixes, light wear",
+            "Average pace & draw",
+            "Vendor delay + heavy wear",
+            "Grouped in center chart"),
+  fill  = c("#effaf3", "#f4f8fd", "#fdf5f5", "#f8f9fa"),
+  bar   = c(col_green, col_blue,  col_red,   col_dark),
+  scol  = c(col_green, col_blue,  col_red,   col_dark)
+)
+
+p_runs <- ggplot() +
+  geom_rect(data = sims,
+            aes(xmin = 0.01, xmax = 0.99, ymin = y - 0.36, ymax = y + 0.36, fill = I(fill)),
+            color = "#dddddd", linewidth = 0.6) +
+  geom_rect(data = sims,
+            aes(xmin = 0.01, xmax = 0.055, ymin = y - 0.36, ymax = y + 0.36, fill = I(bar))) +
+  geom_text(data = sims,
+            aes(x = 0.09, y = y + 0.13, label = title),
+            hjust = 0, fontface = "bold", color = col_dark, size = 3.7) +
+  geom_text(data = sims,
+            aes(x = 0.09, y = y - 0.15, label = note),
+            hjust = 0, color = "#555555", size = 3.0) +
+  geom_text(data = sims,
+            aes(x = 0.95, y = y, label = score, color = I(scol), size = I(ssize)),
+            hjust = 1, fontface = "bold") +
+  coord_cartesian(xlim = c(0, 1), ylim = c(0.50, 4.50)) +
+  labs(
+    title    = "1. Individual Simulations",
+    subtitle = "Each run yields one score"
+  ) +
+  theme_void(base_size = 13) +
+  theme(
+    plot.title    = element_text(face = "bold", color = col_dark, size = 13.5, margin = margin(b = 3)),
+    plot.subtitle = element_text(color = "#555555", size = 10.5, margin = margin(b = 6)),
+    plot.margin   = margin(2, 8, 2, 2)
+  )
+
+# --- Panel 2 (Center): Histogram of all 1,000 scores ---
+h <- hist(sim_scores, breaks = seq(44, 100, by = 2), right = FALSE, plot = FALSE)
+hist_df <- data.frame(
+  mid   = h$mids,
+  count = h$counts,
+  group = ifelse(h$mids < 60, "Below 60", "60 or Above")
+)
+max_c <- max(hist_df$count)
+
+p_dist <- ggplot(hist_df, aes(x = mid, y = count, fill = group)) +
+  geom_col(width = 1.85, color = "white", linewidth = 0.25) +
+  geom_vline(xintercept = 60, linetype = "dotted", color = col_red, linewidth = 0.9) +
+  geom_vline(xintercept = exp_score, linetype = "dashed", color = col_dark, linewidth = 0.9) +
+  annotate("text", x = 58.8, y = max_c * 0.88, label = "60\nPassing",
+           hjust = 1, color = col_red, fontface = "bold", size = 3.3) +
+  annotate("text", x = exp_score + 1.2, y = max_c * 1.05,
+           label = sprintf("Expected:\n%.0f", exp_score),
+           hjust = 0, color = col_dark, fontface = "bold", size = 3.4) +
+  scale_fill_manual(values = c("60 or Above" = "#7ab3ef", "Below 60" = col_red)) +
+  scale_x_continuous(breaks = seq(50, 100, by = 10), limits = c(44, 100)) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.20))) +
+  labs(
+    title    = "2. Score Range (1,000 Runs)",
+    subtitle = "Bar height = how often a score occurs",
+    x        = "Simulated HUD Score",
+    y        = "Simulations"
+  ) +
+  theme_slide(base_size = 12.5) +
+  theme(
+    plot.title         = element_text(face = "bold", color = col_dark, size = 13.5, margin = margin(b = 3)),
+    plot.subtitle      = element_text(color = "#555555", size = 10.5, margin = margin(b = 6)),
+    legend.position    = "none",
+    panel.grid.major.x = element_blank(),
+    plot.margin        = margin(2, 10, 2, 10)
+  )
+
+# --- Panel 3 (Right): Quantified outputs (Expected Score & Failure Risk) ---
+metrics <- data.frame(
+  ymin  = c(2.35, 0.60),
+  ymax  = c(3.95, 2.20),
+  ymid  = c(3.15, 1.40),
+  head  = c("Expected Score", "Failure Risk (< 60)"),
+  val   = c(sprintf("%.0f / 100", exp_score), sprintf("%.1f%%", fail_pct)),
+  desc  = c("Average score across all\n1,000 simulations",
+            sprintf("%d of 1,000 scored < 60\n(estimated probability)", n_fail)),
+  fill  = c("#f4f8fd", "#fdf5f5"),
+  bar   = c(col_blue,  col_red)
+)
+
+p_metrics <- ggplot() +
+  geom_rect(data = metrics,
+            aes(xmin = 0.02, xmax = 0.98, ymin = ymin, ymax = ymax, fill = I(fill)),
+            color = "#dddddd", linewidth = 0.6) +
+  geom_rect(data = metrics,
+            aes(xmin = 0.02, xmax = 0.065, ymin = ymin, ymax = ymax, fill = I(bar))) +
+  geom_text(data = metrics,
+            aes(x = 0.11, y = ymax - 0.26, label = head),
+            hjust = 0, fontface = "bold", color = col_dark, size = 3.7) +
+  geom_text(data = metrics,
+            aes(x = 0.11, y = ymid + 0.02, label = val, color = I(bar)),
+            hjust = 0, fontface = "bold", size = 5.8) +
+  geom_text(data = metrics,
+            aes(x = 0.11, y = ymin + 0.34, label = desc),
+            hjust = 0, color = "#555555", size = 3.0, lineheight = 1.1) +
+  coord_cartesian(xlim = c(0, 1), ylim = c(0.45, 4.10)) +
+  labs(
+    title    = "3. Scenario Summary",
+    subtitle = "Key metrics we track next"
+  ) +
+  theme_void(base_size = 13) +
+  theme(
+    plot.title    = element_text(face = "bold", color = col_dark, size = 13.5, margin = margin(b = 3)),
+    plot.subtitle = element_text(color = "#555555", size = 10.5, margin = margin(b = 6)),
+    plot.margin   = margin(2, 2, 2, 8)
+  )
+
+p_runs + p_dist + p_metrics + plot_layout(widths = c(1.0, 1.55, 1.0))
+```
+
+::: {.callout-box}
+**Next:** We adjust **one scenario parameter at a time** (notice window, crew size, pre-check thoroughness) and track how expected score and failure risk respond.
+:::
+
+## Finding 1: Moving & Tool Swaps Add 34% to Labor
+
+Adding ~5 minutes for tool swaps inside a unit and ~15 minutes to move between apartments expands total labor time by **a third**:
+
+```{r}
+#| label: transit-friction
+#| fig-width: 10.5
+#| fig-height: 3.7
+
+plot_data   <- readRDS(here("results", "transit_friction", "friction_plot.rds"))
+paired_data <- readRDS(here("results", "transit_friction", "friction_distribution_data.rds"))
+
+mean_ideal <- mean(paired_data$Ideal)
+mean_real  <- mean(paired_data$Realistic)
+gap        <- mean_real - mean_ideal
+tax_pct    <- (gap / mean_ideal) * 100
+
+max_y <- max(
+  density(paired_data$Ideal)$y,
+  density(paired_data$Realistic)$y
+)
+
+ggplot(plot_data, aes(x = Total_Hours, fill = Scenario, color = Scenario)) +
+  geom_density(alpha = 0.45, linewidth = 1.2) +
+  geom_segment(aes(x = mean_ideal, xend = mean_ideal, y = 0, yend = max_y * 1.08),
+               linetype = "dashed", color = col_blue, linewidth = 0.9, inherit.aes = FALSE) +
+  geom_segment(aes(x = mean_real, xend = mean_real, y = 0, yend = max_y * 1.08),
+               linetype = "dashed", color = col_amber, linewidth = 0.9, inherit.aes = FALSE) +
+  # Bridge arrow showing the +34% shift
+  geom_segment(aes(x = mean_ideal, xend = mean_real, y = max_y * 1.05, yend = max_y * 1.05),
+               color = col_dark, linewidth = 1.0, inherit.aes = FALSE,
+               arrow = arrow(length = unit(0.22, "cm"), type = "closed")) +
+  annotate("label",
+           x = (mean_ideal + mean_real) / 2, y = max_y * 1.19,
+           label = sprintf("+%.1f%% more time", tax_pct),
+           fill = "#f8f9fa", color = col_dark, fontface = "bold", size = 4.3, label.size = 0.4) +
+  # Direct labels for both distributions
+  annotate("text",
+           x = mean_ideal - gap * 0.08, y = max_y * 1.07,
+           label = sprintf("Pure Wrench Time\nAvg: %.0f hrs", mean_ideal),
+           hjust = 1, color = col_blue, fontface = "bold", size = 4.2, lineheight = 1.05) +
+  annotate("text",
+           x = mean_real + gap * 0.08, y = max_y * 1.07,
+           label = sprintf("With Movement & Breaks\nAvg: %.0f hrs", mean_real),
+           hjust = 0, color = "#b36b00", fontface = "bold", size = 4.2, lineheight = 1.05) +
+  scale_fill_manual(values  = c("Ideal" = col_blue, "Realistic" = col_amber)) +
+  scale_color_manual(values = c("Ideal" = col_blue, "Realistic" = "#c47d00")) +
+  scale_x_continuous(expand = expansion(mult = c(0.22, 0.22))) +
+  coord_cartesian(ylim = c(0, max_y * 1.32)) +
+  labs(
+    title    = "Pure Repair Estimates vs. Full Job Time",
+    subtitle = "10,000 simulated prep cycles for a 50-unit property",
+    x        = "Total Labor Hours Required",
+    y        = NULL
+  ) +
+  theme_slide(base_size = 13.5) +
+  theme(
+    legend.position    = "none",
+    axis.text.y        = element_blank(),
+    panel.grid.major.y = element_blank()
+  )
+```
+
+::: {.callout-box}
+**Planning takeaway:** This gap isn't inefficiency—it's normal work practice. <br>
+→ Group repairs by apartment to cut trips, and add a **~35% buffer** to raw repair estimates.
+:::
+
+## Finding 2: Thorough Pre-Inspections Cut Failure Risk {.compact}
+
+Varying one scenario parameter—the share of defects caught upfront—shows how sharply risk falls past 60%:
+
+```{r}
+#| label: audit-catch-rate
+#| fig-width: 10.5
+#| fig-height: 3.6
+
+sum_df <- readRDS(here("results", "sensitivity", "audit_rate", "summary.rds"))
+
+plot_df <- rbind(
+  data.frame(
+    catch_rate = sum_df$param_val,
+    risk       = sum_df$fail_risk_60,
+    metric     = "Below 60"
+  ),
+  data.frame(
+    catch_rate = sum_df$param_val,
+    risk       = sum_df$critical_fail_risk_30,
+    metric     = "Below 30"
+  )
+)
+
+col_maroon <- "#7f1d1d"
+
+p <- ggplot(plot_df, aes(x = catch_rate, y = risk, color = metric)) +
+  annotate("rect", xmin = 0.85, xmax = 0.97, ymin = 0, ymax = 1.04,
+           fill = col_green, alpha = 0.10) +
+  geom_vline(xintercept = 0.85, linetype = "dashed", color = col_green, linewidth = 0.85) +
+  geom_line(linewidth = 1.3) +
+  geom_point(size = 3.0, shape = 21, fill = "white", stroke = 1.2) +
+  annotate("text", x = 0.71, y = 0.62,
+           label = "Failure Risk\n(Score < 60)",
+           hjust = 0, color = col_red, fontface = "bold", size = 4.0, lineheight = 1.05) +
+  annotate("text", x = 0.48, y = 0.25,
+           label = "Severe Risk\n(Score < 30)",
+           hjust = 1, color = col_maroon, fontface = "bold", size = 4.0, lineheight = 1.05) +
+  annotate("text", x = 0.91, y = 0.38,
+           label = "85–90%+\nTarget\n(Risk ≈ 0%)",
+           hjust = 0.5, color = "#1e6032", fontface = "bold", size = 3.8, lineheight = 1.05) +
+  scale_color_manual(values = c("Below 60" = col_red, "Below 30" = col_maroon)) +
+  scale_x_continuous(breaks = seq(0.10, 0.90, by = 0.20),
+                     limits = c(0.03, 0.98),
+                     labels = percent_format(accuracy = 1)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.25),
+                     limits = c(0, 1.04),
+                     labels = percent_format(accuracy = 1)) +
+  labs(
+    title    = "Pre-Inspection Catch Rate vs. Inspection Risk",
+    subtitle = "Failure risk drops from ~87% at 60% coverage to near 0% by 85–90%",
+    x        = "Share of Defects Found in Pre-Inspection Walk",
+    y        = "Failure Risk"
+  ) +
+  theme_slide(base_size = 13.5) +
+  theme(legend.position = "none")
+
+print(p)
+```
+
+::: {.callout-box}
+**Planning takeaway:** Crews can only fix what gets flagged. → Targeting **85–90%+ walk-through coverage** eliminates most failure risk before repairs even begin.
+:::
+
+## Finding 3: Short Notice Creates a Backlog Cliff
+
+Varying the **days of notice** scenario parameter with a standard crew shows how quickly unfinished work drives failure risk:
+
+```{r}
+#| label: time-crunch-backlog
+#| fig-width: 10.5
+#| fig-height: 3.8
+
+sum_df_time <- readRDS(here("results", "sensitivity", "t_start", "master_time_crunch_study.rds"))
+
+col_brown  <- "#8d6e63"
+col_maroon <- "#7f1d1d"
+
+plot_df <- rbind(
+  data.frame(days = sum_df_time$param_val, prob = sum_df_time$backlog_prob,          metric = "Unfinished Work (Backlog)"),
+  data.frame(days = sum_df_time$param_val, prob = sum_df_time$fail_risk_60,          metric = "Failure Risk (Score < 60)"),
+  data.frame(days = sum_df_time$param_val, prob = sum_df_time$critical_fail_risk_30, metric = "Severe Risk (Score < 30)")
+)
+
+plot_df$metric <- factor(
+  plot_df$metric,
+  levels = c("Unfinished Work (Backlog)", "Failure Risk (Score < 60)", "Severe Risk (Score < 30)")
+)
+
+p <- ggplot(plot_df, aes(x = days, y = prob, color = metric)) +
+  annotate("rect", xmin = 29, xmax = 41, ymin = 0, ymax = 1.04,
+           fill = col_green, alpha = 0.09) +
+  geom_vline(xintercept = 29, linetype = "dashed", color = col_green, linewidth = 0.85) +
+  geom_line(linewidth = 1.25) +
+  geom_point(size = 2.6, shape = 21, fill = "white", stroke = 1.1) +
+  annotate("text", x = 35, y = 0.55,
+           label = "30+ Days\nSafe Buffer\n(Risk ≈ 0%)",
+           hjust = 0.5, color = "#1e6032", fontface = "bold", size = 4.0, lineheight = 1.1) +
+  scale_color_manual(values = c(
+    "Unfinished Work (Backlog)" = col_brown,
+    "Failure Risk (Score < 60)" = col_red,
+    "Severe Risk (Score < 30)"  = col_maroon
+  )) +
+  scale_x_continuous(breaks = seq(5, 40, by = 5), limits = c(3, 41)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.25),
+                     limits = c(0, 1.04),
+                     labels = percent_format(accuracy = 1)) +
+  labs(
+    title    = "Notice Window vs. Backlog & Failure Risk",
+    subtitle = "Backlog builds once notice drops below ~28 days, pushing failure risk up sharply",
+    x        = "Days of Notice Before Inspection",
+    y        = "Probability"
+  ) +
+  theme_slide(base_size = 13.5) +
+  theme(
+    legend.position = "top",
+    legend.text     = element_text(size = 11.5, face = "bold")
+  )
+
+print(p)
+```
+
+::: {.callout-box}
+**Planning takeaway:** Unfinished work appears first—around 28 days—and failure risk climbs steeply below 25 days. <br>
+→ Starting prep **~30 days out** keeps both backlog and failure risk near zero with a standard crew.
+:::

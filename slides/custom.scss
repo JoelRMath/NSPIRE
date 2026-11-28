@@ -1,0 +1,213 @@
+/*-- scss:defaults --*/
+$font-family-sans-serif: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$presentation-heading-font: $font-family-sans-serif;
+
+$body-bg: #ffffff;
+$body-color: #373a3c;
+$presentation-heading-color: #2780e3;
+$link-color: #007bff;
+$link-color-hover: #0056b3;
+
+/*-- scss:rules --*/
+
+/* Title slide alignment */
+.reveal .quarto-title-block {
+  text-align: left !important;
+}
+
+.reveal .quarto-title-block .quarto-title-authors {
+  display: flex;
+  justify-content: flex-start !important;
+  margin-top: 1.2em;
+}
+
+.reveal .quarto-title-block .quarto-title-author {
+  padding-left: 0 !important;
+  font-size: 0.95em;
+  color: #555555;
+}
+
+.reveal .quarto-title-block .date {
+  color: #777777;
+  font-size: 0.85em;
+  margin-top: 0.4em;
+}
+
+#title-slide .subtitle {
+  color: #555555;
+  font-size: 1.15em;
+  font-weight: 400;
+  margin-bottom: 1.6em;
+}
+
+/* Content slides */
+.reveal .slides section:not(#title-slide) {
+  text-align: left !important;
+  padding-top: 0 !important;
+}
+
+.reveal h2 {
+  color: #2780e3;
+  font-size: 1.25em;
+  font-weight: 600;
+  margin-top: 0 !important;
+  margin-bottom: 0.45em;
+  padding-bottom: 0.18em;
+  border-bottom: 2px solid #2780e3;
+}
+.reveal p {
+  color: #373a3c;
+  font-size: 0.85em;
+  line-height: 1.4;
+  margin-bottom: 0.6em;
+}
+
+.reveal ul, .reveal ol {
+  margin-top: 0.3em;
+  margin-bottom: 0.6em;
+}
+
+.reveal li {
+  color: #373a3c;
+  font-size: 0.84em;
+  line-height: 1.4;
+  margin-bottom: 0.45em;
+}
+
+.reveal a {
+  text-decoration: none;
+  color: #007bff;
+}
+
+.reveal a:hover {
+  color: #0056b3;
+  text-decoration: underline;
+}
+
+/* 3-card grid (used on Slide 1) */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 22px;
+}
+
+.card {
+  background-color: #f9f9f9;
+  border: 1px solid #eeeeee;
+  border-top: 4px solid #2780e3;
+  border-radius: 2px;
+  padding: 16px 18px;
+  font-size: 0.82em;
+}
+
+.card-title {
+  display: block;
+  margin-bottom: 8px;
+  color: #2780e3;
+  font-size: 1.06em;
+  font-weight: 700;
+}
+
+/* Callout box */
+.callout-box {
+  background-color: #f9f9f9;
+  border-left: 4px solid #2780e3;
+  border-radius: 2px;
+  padding: 14px 18px;
+  margin-top: 20px;
+  font-size: 0.83em;
+  color: #373a3c;
+}
+
+/* Footer & progress bar */
+.reveal .footer {
+  color: #777777;
+  font-size: 0.55em;
+}
+
+.reveal .progress {
+  color: #2780e3;
+}
+
+/* Optional compact mode for denser slides: add {.compact} to the ## heading */
+.compact p, .compact li {
+  font-size: 0.76em;
+  line-height: 1.35;
+  margin-bottom: 0.35em;
+}
+
+.compact .callout-box {
+  font-size: 0.76em;
+  padding: 10px 16px;
+  margin-top: 14px;
+}
+
+/* Scale R plots to full slide width while preserving aspect ratio */
+.reveal .cell-output-display,
+.reveal .cell-output-display p,
+.reveal .cell-output-display figure {
+  text-align: center !important;
+  margin: 6px auto !important;
+}
+
+/* Center all slide figures (including Quarto auto-stretched plots) */
+.reveal .slides section .r-stretch,
+.reveal .slides section .cell-output-display img,
+.reveal .slides section .quarto-figure img,
+.reveal .slides section figure img {
+  display: block !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Slightly smaller slide title for longer headings */
+.reveal .slides section.small-title h2 {
+  font-size: 1.3em;
+}
+
+/* Side-by-side figure + right callout layout */
+.split-fig {
+  display: grid;
+  grid-template-columns: 2.15fr 1fr;
+  gap: 24px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.split-fig.boxed {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 16px 20px;
+}
+
+.split-fig .split-chart p {
+  margin: 0 !important;
+}
+
+.split-fig .split-chart img {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 490px !important;
+  margin: 0 auto !important;
+}
+
+.callout-side {
+  background-color: #f9f9f9;
+  border-left: 4px solid #2780e3;
+  border-radius: 2px;
+  padding: 18px 20px;
+  color: #373a3c;
+}
+
+.callout-side p {
+  font-size: 0.78em;
+  line-height: 1.45;
+  margin-top: 0;
+  margin-bottom: 0.7em;
+}
+
+.callout-side p:last-child {
+  margin-bottom: 0;
+}

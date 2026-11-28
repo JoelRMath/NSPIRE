@@ -8,6 +8,8 @@ format:
     toc-depth: 3
     toc-location: left
     theme: cosmo
+    code-fold: true
+    code-summary: "Show Code"
     math: true
     embed-resources: true
     highlight-style: tango

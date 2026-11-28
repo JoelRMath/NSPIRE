@@ -1,0 +1,494 @@
+---
+title: "Passing HUD NSPIRE Inspections Without Guesswork"
+subtitle: "What 1,000+ Virtual Inspections Reveal About Timing, Staffing & Risk"
+author: "Joël R. Pradines, Ph.D."
+date: today
+format:
+  revealjs:
+    theme: [simple, cusom.scss]
+    slide-number: true
+    transition: fade
+    width: 1280
+    height: 720
+    margin: 0.08
+    embed-resources: true
+    center: false
+    footer: "NSPIRE Inspection Simulator · Operations Research Prototype"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(scales)
+library(patchwork)
+library(here)
+
+# Consistent, high-contrast executive palette
+col_navy  <- "#1B4965"
+col_teal  <- "#2A9D8F"
+col_amber <- "#E9A825"
+col_red   <- "#D64045"
+col_gray  <- "#6C757D"
+
+# Clean slide-ready theme (large text, minimal clutter)
+theme_slide <- function(base_size = 16) {
+  theme_minimal(base_size = base_size) +
+    theme(
+      plot.title       = element_text(face = "bold", color = "#1A1A1A", size = base_size * 1.15),
+      plot.subtitle    = element_text(color = "#4A4A4A", size = base_size * 0.85, margin = margin(b = 12)),
+      axis.title       = element_text(face = "bold", color = "#333333", size = base_size * 0.9),
+      axis.text        = element_text(color = "#333333", size = base_size * 0.82),
+      legend.position  = "bottom",
+      legend.title     = element_blank(),
+      legend.text      = element_text(size = base_size * 0.85),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(color = "#EAEAEA"),
+      plot.margin      = margin(10, 15, 10, 10)
+    )
+}
+
+# Helper to safely convert factor/character param_val to numeric
+to_num <- function(x) as.numeric(as.character(x))
+```
+
+
+## The Property Manager's Tightrope
+
+Passing a HUD NSPIRE inspection (score **60+** with **zero** life-safety issues) means navigating three competing traps:
+
+::: {.card-grid}
+::: {.card}
+#### 1. Start Too Late
+Short notice triggers overtime spikes, unfinished repairs, and a sudden jump in failure risk.
+:::
+::: {.card}
+#### 2. Finish Too Early
+Apartments are lived in. Normal daily wear brings fixed problems back before the inspector arrives.
+:::
+::: {.card}
+#### 3. Lose the Unit Lottery
+HUD inspects a **random sample** of apartments. One or two heavily damaged units can sink the entire building.
+:::
+:::
+
+::: {.callout-box}
+**The core question:** Instead of relying on gut feel or rough spreadsheets, can we stress-test our prep plan *before* inspection day?
+:::
+
+---
+
+## How the Simulator Works — Zero Math Required
+
+We built a **"digital dress rehearsal"** for a typical 50-unit property and ran it **1,000+ times** under different schedules, crew sizes, and inspection habits.
+
+:::: {.columns}
+::: {.column width="48%"}
+1. **Realistic Repair Order:** The simulator obeys physical rules—you cannot paint before drywall dries, and some fixes require waiting on a licensed plumber.
+2. **Real-World Delays:** Technicians swap tools, walk between buildings, unlock doors, and sometimes miss a hidden issue.
+3. **HUD Random Draw:** At the end of each virtual run, HUD randomly picks units and calculates the official score.
+:::
+
+::: {.column width="52%"}
+```{mermaid}
+%%| fig-width: 6
+flowchart TB
+    A["🔧 Fix Plumbing Leak"] --> B["🧱 Patch Drywall"]
+    B --> C["⏳ Wait for Compound to Dry"]
+    C --> D["🎨 Paint Wall"]
+    style A fill:#EBF3F9,stroke:#1B4965,stroke-width:2px
+    style B fill:#EBF3F9,stroke:#1B4965,stroke-width:2px
+    style C fill:#FFF4E0,stroke:#E9A825,stroke-width:2px,stroke-dasharray: 5 5
+    style D fill:#E8F6F3,stroke:#2A9D8F,stroke-width:2px
+```
+
+::: {.callout-box}
+Running thousands of "what-if" inspections exposes the exact breaking points—not just the best-case plan.
+:::
+:::
+::::
+
+---
+
+## Six Rules That Emerged From the Data
+
+None of these rules were hard-coded—they surfaced naturally from how labor, timing, and random sampling interact:
+
+::: {.card-grid}
+::: {.card}
+<span class="big-num">+34%</span>
+**Hidden Labor Tax**  
+Walking, keys, and tool swaps add one-third more time than pure "wrench time."
+:::
+::: {.card}
+<span class="big-num">90%+</span>
+**Pre-Check Bar**  
+Your internal check must catch 9 in 10 issues to eliminate failure risk.
+:::
+::: {.card}
+<span class="big-num">&lt; 15 Days</span>
+**Overtime Illusion**  
+Below 15 days notice, overtime cannot stop unfinished work from piling up.
+:::
+::: {.card}
+<span class="big-num">6× Crew</span>
+**Staffing Surge**  
+Cutting prep time from 14 days to 7 days requires 6× as many techs, not 2×.
+:::
+::: {.card}
+<span class="big-num">20–25 Days</span>
+**Shelf Life**  
+Finishing more than ~3 weeks early lets new wear erode your safety margin.
+:::
+::: {.card}
+<span class="big-num">~4× Risk</span>
+**Lottery Effect**  
+A few heavily damaged units quadruple failure risk—even if total defects are lower.
+:::
+:::
+
+---
+
+## Rule 1: Budget for the Hidden 34% Labor Tax
+
+Spreadsheets only count **"wrench time."** Adding just **5 minutes** to swap tools inside a unit and **15 minutes** to walk between apartments increases total labor by a third.
+
+```{r}
+#| fig-width: 11
+#| fig-height: 4.7
+
+plot_data   <- readRDS(here("results", "transit_friction", "friction_plot.rds"))
+paired_data <- readRDS(here("results", "transit_friction", "friction_distribution_data.rds"))
+
+mean_ideal <- mean(paired_data$Ideal)
+mean_real  <- mean(paired_data$Realistic)
+tax_pct    <- ((mean_real - mean_ideal) / mean_ideal) * 100
+
+ggplot(plot_data, aes(x = Total_Hours, fill = Scenario, color = Scenario)) +
+  geom_density(alpha = 0.55, linewidth = 1.1) +
+  geom_vline(xintercept = mean_ideal, linetype = "dashed", color = col_navy, linewidth = 0.9) +
+  geom_vline(xintercept = mean_real,  linetype = "dashed", color = col_red,  linewidth = 0.9) +
+  annotate("segment",
+           x = mean_ideal, xend = mean_real, y = Inf, yend = Inf,
+           vjust = 2.5, color = "#222222", linewidth = 0.8) +
+  annotate("label",
+           x = mean_ideal, y = 0, vjust = -0.4, hjust = 1.05,
+           label = sprintf("On-Paper Plan\n~%.0f hrs", mean_ideal),
+           fill = "white", color = col_navy, fontface = "bold", size = 4.6) +
+  annotate("label",
+           x = mean_real, y = 0, vjust = -0.4, hjust = -0.05,
+           label = sprintf("Real-World Total\n~%.0f hrs (+%.0f%%)", mean_real, tax_pct),
+           fill = "white", color = col_red, fontface = "bold", size = 4.6) +
+  scale_fill_manual(
+    values = c("Ideal" = col_navy, "Realistic" = col_red),
+    labels = c("Pure Wrench Time (On Paper)", "Realistic Time (With Walking & Tool Swaps)")
+  ) +
+  scale_color_manual(values = c("Ideal" = col_navy, "Realistic" = col_red), guide = "none") +
+  labs(
+    title    = "Walking, Keys & Tool Swaps Add One-Third More Labor",
+    subtitle = "Results across 10,000 simulated worklists for a 50-unit property",
+    x        = "Total Labor Hours Needed",
+    y        = NULL
+  ) +
+  theme_slide() +
+  theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
+```
+
+**Takeaway:** Group repairs by apartment so technicians stay in one unit as long as possible—and add a **35% buffer** to any raw task estimate.
+
+---
+
+## Rule 2: Half-Measures Don't Work — Aim for 90%+
+
+A quick walk-through that catches fewer than **1 in 4 issues** gives virtually zero protection. Eliminating failure risk requires catching **at least 9 out of 10** existing problems.
+
+```{r}
+#| fig-width: 11
+#| fig-height: 4.7
+
+audit_df <- readRDS(here("results", "sensitivity", "audit_rate", "summary.rds")) |>
+  mutate(catch_rate = to_num(param_val))
+
+ggplot(audit_df, aes(x = catch_rate)) +
+  annotate("rect", xmin = 0, xmax = 0.25, ymin = 0, ymax = 1, fill = col_red, alpha = 0.08) +
+  annotate("rect", xmin = 0.90, xmax = 1.0, ymin = 0, ymax = 1, fill = col_teal, alpha = 0.12) +
+  geom_line(aes(y = fail_risk_60, color = "Failing Inspection (Score < 60)"), linewidth = 1.4) +
+  geom_line(aes(y = critical_fail_risk_30, color = "Severe Failure (Score < 30)"), linewidth = 1.2, linetype = "dashed") +
+  geom_vline(xintercept = 0.90, linetype = "dotted", color = col_teal, linewidth = 1) +
+  annotate("text", x = 0.125, y = 0.18, label = "Zero Protection\n(< 25% caught)",
+           color = col_red, fontface = "bold", size = 4.3) +
+  annotate("text", x = 0.95, y = 0.55, label = "Safe Zone\n(90%+)",
+           color = col_teal, fontface = "bold", size = 4.3) +
+  scale_x_continuous(labels = percent_format(accuracy = 1), breaks = seq(0.1, 0.9, 0.2), limits = c(0.05, 1.0)) +
+  scale_y_continuous(labels = percent_format(accuracy = 1), limits = c(0, 1)) +
+  scale_color_manual(values = c(
+    "Failing Inspection (Score < 60)" = col_red,
+    "Severe Failure (Score < 30)"     = col_amber
+  )) +
+  labs(
+    title    = "How Thorough Does Your Pre-Inspection Check Need to Be?",
+    subtitle = "Chance of failing HUD inspection as internal detection improves (1,000 runs per level)",
+    x        = "Share of Existing Issues Found & Fixed Before HUD Arrives",
+    y        = "Chance of Failing"
+  ) +
+  theme_slide()
+```
+
+**Takeaway:** Use standardized checklists or "four-eyes" spot checks on high-penalty safety items so fewer issues slip through.
+
+---
+
+## Rule 3: Overtime Cannot Save a Late Start
+
+Approving unlimited overtime only works down to **~22 days** of notice. Below **15 days**, total spend actually *drops*—not from savings, but because crews run out of hours and leave work undone.
+
+```{r}
+#| fig-width: 11.5
+#| fig-height: 4.6
+
+time_df <- readRDS(here("results", "sensitivity", "t_start", "master_time_crunch_study.rds")) |>
+  mutate(days_notice = to_num(param_val))
+
+peak_ot_day <- time_df$days_notice[which.max(time_df$overtime_mean)]
+
+p_cost <- ggplot(time_df, aes(x = days_notice)) +
+  geom_line(aes(y = total_cost_mean, color = "Total Labor Spend"), linewidth = 1.3) +
+  geom_line(aes(y = overtime_mean,   color = "Overtime Spend"),    linewidth = 1.2, linetype = "dashed") +
+  geom_vline(xintercept = peak_ot_day, linetype = "dotted", color = col_amber, linewidth = 1) +
+  annotate("text", x = peak_ot_day - 1, y = max(time_df$total_cost_mean) * 0.92,
+           label = sprintf("Overtime peaks\n(~Day %d)", peak_ot_day),
+           hjust = 0, color = "#9A6700", fontface = "bold", size = 4) +
+  scale_x_reverse() +
+  scale_y_continuous(labels = dollar_format()) +
+  scale_color_manual(values = c("Total Labor Spend" = col_navy, "Overtime Spend" = col_amber)) +
+  labs(title = "1. Spend Peaks, Then Drops", x = "Days of Warning (Countdown →)", y = "Average Cost") +
+  theme_slide(base_size = 14)
+
+p_risk <- ggplot(time_df, aes(x = days_notice)) +
+  annotate("rect", xmin = 15, xmax = min(time_df$days_notice), ymin = 0, ymax = 1, fill = col_red, alpha = 0.09) +
+  geom_line(aes(y = backlog_prob, color = "Unfinished Work Left Over"), linewidth = 1.3) +
+  geom_line(aes(y = fail_risk_60, color = "Chance of Failing (< 60)"),   linewidth = 1.3) +
+  geom_vline(xintercept = 15, linetype = "dotted", color = col_red, linewidth = 1) +
+  annotate("text", x = 14, y = 0.22, label = "Backlog Cliff\n(< 15 days)",
+           hjust = 0, color = col_red, fontface = "bold", size = 4) +
+  scale_x_reverse() +
+  scale_y_continuous(labels = percent_format(accuracy = 1), limits = c(0, 1)) +
+  scale_color_manual(values = c("Unfinished Work Left Over" = col_navy, "Chance of Failing (< 60)" = col_red)) +
+  labs(title = "2. Because Work Goes Unfinished", x = "Days of Warning (Countdown →)", y = "Probability") +
+  theme_slide(base_size = 14)
+
+p_cost + p_risk
+```
+
+**Takeaway:** A standard **14-day HUD notice** overwhelms a baseline crew even with maximum overtime. Start at least **28 days out** to stay calm and avoid OT.
+
+---
+
+## Rule 4: Cutting Prep Time in Half Takes 6× the Crew
+
+Because tasks depend on each other (waiting for drywall to dry, vendor delays, locked bathrooms), compressing the calendar forces massive parallel staffing.
+
+```{r}
+#| fig-width: 11
+#| fig-height: 4.7
+
+staff_df <- readRDS(here("results", "sensitivity", "t_start", "staffing_curve.rds"))
+
+# Pull exact simulated headcounts for clean callouts
+t25 <- staff_df$required_techs[which.min(abs(staff_df$t_start - 25))]
+t14 <- staff_df$required_techs[which.min(abs(staff_df$t_start - 14))]
+t7  <- staff_df$required_techs[which.min(abs(staff_df$t_start - 7))]
+
+ggplot(staff_df, aes(x = t_start, y = required_techs)) +
+  geom_step(direction = "vh", color = col_red, linewidth = 1.4) +
+  geom_point(shape = 21, fill = "white", color = col_red, size = 2.6, stroke = 1.2) +
+  annotate("label", x = 25, y = t25 + 2.5, label = sprintf("25 days: %d techs", t25),
+           fill = "#E8F6F3", color = col_teal, fontface = "bold", size = 4.4) +
+  annotate("label", x = 14, y = t14 + 3.2, label = sprintf("14 days: %d techs", t14),
+           fill = "#FFF4E0", color = "#9A6700", fontface = "bold", size = 4.4) +
+  annotate("label", x = 7.5, y = t7, hjust = 1.15, label = sprintf("7 days: %d techs!", t7),
+           fill = "#FDF3F2", color = col_red, fontface = "bold", size = 4.6) +
+  scale_x_reverse() +
+  scale_y_continuous(breaks = pretty_breaks(n = 6)) +
+  labs(
+    title    = "How Many Technicians Are Needed to Finish Everything On Time?",
+    subtitle = "Minimum crew size required to clear 99.9% of identified repairs before inspection day",
+    x        = "Days of Warning Before Inspection (Countdown →)",
+    y        = "Technicians Needed"
+  ) +
+  theme_slide()
+```
+
+**Takeaway:** Waiting a week to mobilize does not double your staffing cost—it can **multiply your required headcount by 6×**.
+
+---
+
+## Rule 5: Don't Finish Too Early (The 25-Day Shelf Life)
+
+If you finish repairs **too far ahead** of inspection day, everyday wear brings problems back. Scores stay steady for ~3 weeks—then drop sharply after **Day 25**.
+
+```{r}
+#| fig-width: 11.5
+#| fig-height: 4.6
+
+decay_df <- readRDS(here("results", "sensitivity", "t_end", "master_decay_study.rds")) |>
+  mutate(days_idle = to_num(param_val))
+
+p_score <- ggplot(decay_df, aes(x = days_idle)) +
+  annotate("rect", xmin = 25, xmax = max(decay_df$days_idle), ymin = 0, ymax = 100, fill = col_red, alpha = 0.08) +
+  geom_hline(yintercept = 60, linetype = "dashed", color = col_red, linewidth = 0.9) +
+  geom_line(aes(y = score_median, color = "Typical Score"), linewidth = 1.4) +
+  geom_line(aes(y = score_p05,    color = "Bad-Day Score (Worst 1-in-20)"), linewidth = 1.2, linetype = "dashed") +
+  annotate("text", x = 2, y = 63, label = "Passing Line (60)", hjust = 0, color = col_red, size = 3.8, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 100)) +
+  scale_color_manual(values = c("Typical Score" = col_navy, "Bad-Day Score (Worst 1-in-20)" = col_amber)) +
+  labs(title = "1. Scores Hold Steady, Then Slide", x = "Days Waiting After Prep Finishes", y = "Expected HUD Score") +
+  theme_slide(base_size = 14)
+
+p_fail <- ggplot(decay_df, aes(x = days_idle)) +
+  annotate("rect", xmin = 0,  xmax = 20, ymin = 0, ymax = 1, fill = col_teal, alpha = 0.10) +
+  annotate("rect", xmin = 25, xmax = max(decay_df$days_idle), ymin = 0, ymax = 1, fill = col_red, alpha = 0.08) +
+  geom_line(aes(y = fail_risk_60, color = "Chance of Failing (< 60)"), linewidth = 1.4) +
+  annotate("text", x = 10, y = 0.55, label = "Safe Buffer\n(0–20 days)", color = col_teal, fontface = "bold", size = 4.2) +
+  annotate("text", x = 30, y = 0.25, label = "Danger Zone\n(25+ days)",  color = col_red,  fontface = "bold", size = 4.2) +
+  scale_y_continuous(labels = percent_format(accuracy = 1), limits = c(0, 1)) +
+  scale_color_manual(values = c("Chance of Failing (< 60)" = col_red)) +
+  labs(title = "2. Failure Risk Spikes Past Day 25", x = "Days Waiting After Prep Finishes", y = "Chance of Failing") +
+  theme_slide(base_size = 14)
+
+p_score + p_fail
+```
+
+**Takeaway:** Avoid "fix it a month early and forget it." Schedule a final pass within **2–3 weeks** of inspection day.
+
+---
+
+## Rule 6: Beware the "Lottery Effect"
+
+Even when **total building wear is identical (or lower)**, concentrating damage in just a small pocket of apartments **nearly quadruples** the risk of failing HUD's random unit draw.
+
+```{r}
+#| fig-width: 11
+#| fig-height: 4.5
+
+tenant_df <- readRDS(here("results", "sensitivity", "tenant_mix", "master_tenant_study.rds")) |>
+  mutate(
+    clean_share       = to_num(param_val),
+    high_impact_share = 1 - clean_share
+  )
+
+base_risk <- tenant_df$fail_risk_60[which.min(tenant_df$high_impact_share)]
+peak_row  <- tenant_df[which.max(tenant_df$fail_risk_60), ]
+
+ggplot(tenant_df, aes(x = high_impact_share, y = fail_risk_60)) +
+  geom_area(fill = col_red, alpha = 0.12) +
+  geom_line(color = col_red, linewidth = 1.4) +
+  geom_point(data = peak_row, color = col_red, size = 4) +
+  annotate("label",
+           x = peak_row$high_impact_share + 0.015, y = peak_row$fail_risk_60,
+           hjust = 0, fill = "#FDF3F2", color = col_red, fontface = "bold", size = 4.4,
+           label = sprintf("Peak Risk: %.1f%%\n(vs. %.1f%% when wear is spread evenly)",
+                           peak_row$fail_risk_60 * 100, base_risk * 100)) +
+  scale_x_continuous(labels = percent_format(accuracy = 1)) +
+  scale_y_continuous(labels = percent_format(accuracy = 1), expand = expansion(mult = c(0, 0.18))) +
+  labs(
+    title    = "A Few Heavily Damaged Units Multiply Failure Risk",
+    subtitle = "100,000 simulated inspections per point · Overall building wear held comparable across scenarios",
+    x        = "Share of High-Impact Units (0% = Uniform Building)",
+    y        = "Chance of Failing (< 60)"
+  ) +
+  theme_slide()
+```
+
+::: {.callout-box}
+**Proactive tip:** Prioritize high-risk apartments first. **"Silent units"**—apartments that rarely submit maintenance tickets—are prime candidates for hidden wear and worth checking early.
+:::
+
+---
+
+## The "Just-in-Time" NSPIRE Playbook
+
+Putting all six findings together creates a clear, repeatable calendar for any property:
+
+| Phase | Timing | Action |
+|---|---|---|
+| **1. Target & Audit** | **30–35 days out** | Run a thorough pre-check aiming for **90%+** issue detection. Prioritize high-impact and "silent" units first. |
+| **2. Staff Realistically** | **28+ days out** | Build the repair schedule with a **+35% labor buffer** for walking and tool swaps. Group repairs by apartment. |
+| **3. Avoid the Cliff** | **15–22 days out** | Never rely on overtime alone inside 2 weeks—if behind schedule, bring in extra hands early before crew needs jump 6×. |
+| **4. Final Safety Sweep** | **Within 14–20 days** | Finish repairs close enough to inspection day to beat the **25-day decay cliff** (especially smoke detectors & GFCIs). |
+
+---
+
+## Adaptable to Any Building — Go Deeper
+
+:::: {.columns}
+::: {.column width="58%"}
+This prototype separates **simulation logic** from **building assumptions**. Swapping four simple spreadsheets/config files adapts the entire analysis to any property:
+
+- **Floorplans:** Unit counts and room layouts
+- **Task Catalog:** Repair times, costs, and trade handoffs
+- **Staffing & Schedule:** Crew size, notice window, overtime rules
+- **Scoring Rubric:** Current HUD NSPIRE weights (or state equivalents)
+:::
+
+::: {.column width="42%"}
+::: {.callout-box}
+**Want the full technical details?**
+
+- **Full Report & Math:** See the complete `nspiresim` vignette for equations, interactive task dependency graph, and full R code.
+- **Open-Source Repo:** Built in R (`nspiresim` package) under an MIT license.
+:::
+:::
+::::
+
+
+--------------
+
+---
+title: "Passing HUD NSPIRE Inspections Without Guesswork"
+subtitle: "What 1,000+ Virtual Inspections Reveal About Timing, Staffing & Risk"
+author: "Joël R. Pradines, Ph.D."
+date: today
+format:
+  revealjs:
+    theme: [simple, custom.scss]
+    slide-number: true
+    transition: fade
+    width: 1280
+    height: 720
+    margin: 0.08
+    embed-resources: true
+    center: false
+    footer: "NSPIRE Inspection Simulator · Operations Research Prototype"
+---
+
+## The Property Manager's Tightrope
+
+Passing a HUD NSPIRE inspection (score **60+** with **zero** life-safety hazards) means balancing three competing traps:
+
+:::: {.card-grid}
+::: {.card}
+#### 1. Start Too Late
+Short notice triggers overtime spikes, unfinished repairs, and a sudden jump in failure risk.
+:::
+
+::: {.card}
+#### 2. Finish Too Early
+Apartments are lived in. Normal daily wear brings fixed problems back before the inspector arrives.
+:::
+
+::: {.card}
+#### 3. Lose the Unit Lottery
+HUD inspects a **random sample** of apartments. One or two heavily damaged units can sink the entire building.
+:::
+::::
+
+::: {.callout-box}
+**The core question:** Instead of relying on gut feel or rough spreadsheets, can we stress-test our prep plan *before* inspection day?
+:::

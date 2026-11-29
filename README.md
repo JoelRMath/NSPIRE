@@ -4,9 +4,9 @@ This repository contains an Operations Research prototype designed to model HUD 
 
 ## Documentation & Presentation
 
-- **Operational Slide Deck:** [View Slides (HTML)](https://joelrmath.github.io/nspiresim/slides/nspiresim_slides.html) | [Source](slides/nspiresim_slides.qmd)  
+- **Operational Slide Deck:** [View Slides (HTML)](https://joelrmath.github.io/NSPIRE/slides/nspiresim_slides.html) | [Source](slides/nspiresim_slides.qmd)  
   RevealJS presentation translating the five sensitivity studies into visuals and planning rules for property management teams.
-- **Technical Report:** [View Report (HTML)](https://joelrmath.github.io/spiresim/vignettes/report.html) | [Source](vignettes/report.qmd)  
+- **Technical Report:** [View Report (HTML)](https://joelrmath.github.io/NSPIRE/vignettes/report.html) | [Source](vignettes/report.qmd)  
   Full documentation of the mathematical framework, DAG structure, simulation parameters, and sensitivity analysis.
 
 ## Architecture

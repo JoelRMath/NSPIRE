@@ -233,7 +233,7 @@ p_seq + p_door + plot_layout(widths = c(1, 1.7))
 ```
 
 ::: {.callout-box}
-**Outcomes vary:** Rare, severe issues span a wider range of repair times—so no two simulations play out the exact same way.
+**Outcomes vary:** Rare, severe issues span a wider range of repair times—no two simulations play out the exact same way.
 :::
 
 ## What We Learn With 1,000+ Simulations Per Scenario {.small-title}
@@ -377,6 +377,18 @@ p_runs + p_dist + p_metrics + plot_layout(widths = c(1.0, 1.55, 1.0))
 **Next:** We adjust **one scenario parameter at a time** (notice window, crew size, pre-check thoroughness) and track how expected score and failure risk respond.
 :::
 
+## Five Control Variables We Test
+
+We vary one operational condition at a time across thousands of simulated inspections:
+
+::: {.findings-list}
+- **1. Transit & Tool-Swap Friction:** How much do tool changes and inter-unit travel add to total repair hours?
+- **2. Pre-Inspection Coverage:** How thoroughly must a property be walked beforehand to keep failure risk low?
+- **3. Notice Window & Crew Size:** How do shorter timelines affect backlog (unfinished repairs), overtime, and required headcount?
+- **4. Finish-Early Gap:** When repairs finish early, how quickly does everyday wear erode the score?
+- **5. Concentration of Unit Wear:** Under HUD's random sampling, how does clustered wear (units with many defects) compare to evenly spread wear?
+:::
+
 ## Finding 1: Moving & Tool Swaps Add 34% to Labor
 
 Adding ~5 minutes for tool swaps inside a unit and ~15 minutes to move between apartments expands total labor time by **a third**:
@@ -445,78 +457,85 @@ ggplot(plot_data, aes(x = Total_Hours, fill = Scenario, color = Scenario)) +
 → Group repairs by apartment to cut trips, and add a **~35% buffer** to raw repair estimates.
 :::
 
-## Finding 2: Thorough Pre-Inspections Cut Failure Risk {.compact}
+## Finding 2: Thorough Pre-Inspections Cut Failure Risk {.small-title}
 
 Varying one scenario parameter—the share of defects caught upfront—shows how sharply risk falls past 60%:
 
+:::: {.split-fig}
+::: {.split-chart}
 ```{r}
 #| label: audit-catch-rate
-#| fig-width: 10.5
-#| fig-height: 3.6
+#| fig-width: 7.6
+#| fig-height: 4.9
 
 sum_df <- readRDS(here("results", "sensitivity", "audit_rate", "summary.rds"))
 
-plot_df <- rbind(
-  data.frame(
-    catch_rate = sum_df$param_val,
-    risk       = sum_df$fail_risk_60,
-    metric     = "Below 60"
-  ),
-  data.frame(
-    catch_rate = sum_df$param_val,
-    risk       = sum_df$critical_fail_risk_30,
-    metric     = "Below 30"
-  )
-)
-
 col_maroon <- "#7f1d1d"
 
+plot_df <- rbind(
+  data.frame(catch_rate = sum_df$param_val, risk = sum_df$fail_risk_60,          metric = "Failure Risk (Score < 60)"),
+  data.frame(catch_rate = sum_df$param_val, risk = sum_df$critical_fail_risk_30, metric = "Severe Risk (Score < 30)")
+)
+
+plot_df$metric <- factor(
+  plot_df$metric,
+  levels = c("Failure Risk (Score < 60)", "Severe Risk (Score < 30)")
+)
+
 p <- ggplot(plot_df, aes(x = catch_rate, y = risk, color = metric)) +
-  annotate("rect", xmin = 0.85, xmax = 0.97, ymin = 0, ymax = 1.04,
-           fill = col_green, alpha = 0.10) +
+  annotate("rect", xmin = 0.85, xmax = 0.98, ymin = 0, ymax = 1.04,
+           fill = col_green, alpha = 0.09) +
   geom_vline(xintercept = 0.85, linetype = "dashed", color = col_green, linewidth = 0.85) +
   geom_line(linewidth = 1.3) +
-  geom_point(size = 3.0, shape = 21, fill = "white", stroke = 1.2) +
-  annotate("text", x = 0.71, y = 0.62,
-           label = "Failure Risk\n(Score < 60)",
-           hjust = 0, color = col_red, fontface = "bold", size = 4.0, lineheight = 1.05) +
-  annotate("text", x = 0.48, y = 0.25,
-           label = "Severe Risk\n(Score < 30)",
-           hjust = 1, color = col_maroon, fontface = "bold", size = 4.0, lineheight = 1.05) +
-  annotate("text", x = 0.91, y = 0.38,
+  geom_point(size = 2.8, shape = 21, fill = "white", stroke = 1.15) +
+  annotate("text", x = 0.915, y = 0.52,
            label = "85–90%+\nTarget\n(Risk ≈ 0%)",
-           hjust = 0.5, color = "#1e6032", fontface = "bold", size = 3.8, lineheight = 1.05) +
-  scale_color_manual(values = c("Below 60" = col_red, "Below 30" = col_maroon)) +
+           hjust = 0.5, color = "#1e6032", fontface = "bold", size = 3.6, lineheight = 1.1) +
+  scale_color_manual(values = c(
+    "Failure Risk (Score < 60)" = col_red,
+    "Severe Risk (Score < 30)"  = col_maroon
+  )) +
   scale_x_continuous(breaks = seq(0.10, 0.90, by = 0.20),
-                     limits = c(0.03, 0.98),
+                     limits = c(0.03, 0.99),
                      labels = percent_format(accuracy = 1)) +
   scale_y_continuous(breaks = seq(0, 1, by = 0.25),
                      limits = c(0, 1.04),
                      labels = percent_format(accuracy = 1)) +
   labs(
     title    = "Pre-Inspection Catch Rate vs. Inspection Risk",
-    subtitle = "Failure risk drops from ~87% at 60% coverage to near 0% by 85–90%",
+    subtitle = "Risk drops from ~87% at 60% coverage to near 0% by 85–90%",
     x        = "Share of Defects Found in Pre-Inspection Walk",
     y        = "Failure Risk"
   ) +
   theme_slide(base_size = 13.5) +
-  theme(legend.position = "none")
+  theme(
+    legend.position = "top",
+    legend.text     = element_text(size = 11.5, face = "bold")
+  )
 
 print(p)
 ```
-
-::: {.callout-box}
-**Planning takeaway:** Crews can only fix what gets flagged. → Targeting **85–90%+ walk-through coverage** eliminates most failure risk before repairs even begin.
 :::
+
+::: {.callout-side}
+**Planning takeaway**
+
+Failure risk drops from **~87%** at 60% coverage to near **0%** by 85–90%.
+
+→ Targeting **85–90%+ walk-through coverage** eliminates most failure risk before repairs even begin (for instance use two independent pre-inspections).
+:::
+::::
 
 ## Finding 3: Short Notice Creates a Backlog Cliff
 
-Varying the **days of notice** scenario parameter with a standard crew shows how quickly unfinished work drives failure risk:
+Varying the **days of notice** scenario parameter with a standard crew shows how quickly unfinished work (backlog) drives failure risk:
 
+:::: {.split-fig}
+::: {.split-chart}
 ```{r}
 #| label: time-crunch-backlog
-#| fig-width: 10.5
-#| fig-height: 3.8
+#| fig-width: 7.6
+#| fig-height: 4.9
 
 sum_df_time <- readRDS(here("results", "sensitivity", "t_start", "master_time_crunch_study.rds"))
 
@@ -524,29 +543,29 @@ col_brown  <- "#8d6e63"
 col_maroon <- "#7f1d1d"
 
 plot_df <- rbind(
-  data.frame(days = sum_df_time$param_val, prob = sum_df_time$backlog_prob,          metric = "Unfinished Work (Backlog)"),
-  data.frame(days = sum_df_time$param_val, prob = sum_df_time$fail_risk_60,          metric = "Failure Risk (Score < 60)"),
-  data.frame(days = sum_df_time$param_val, prob = sum_df_time$critical_fail_risk_30, metric = "Severe Risk (Score < 30)")
+  data.frame(days = sum_df_time$param_val, prob = sum_df_time$backlog_prob,          metric = "Unfinished Work"),
+  data.frame(days = sum_df_time$param_val, prob = sum_df_time$fail_risk_60,          metric = "Score < 60"),
+  data.frame(days = sum_df_time$param_val, prob = sum_df_time$critical_fail_risk_30, metric = "Score < 30")
 )
 
 plot_df$metric <- factor(
   plot_df$metric,
-  levels = c("Unfinished Work (Backlog)", "Failure Risk (Score < 60)", "Severe Risk (Score < 30)")
+  levels = c("Unfinished Work", "Score < 60", "Score < 30")
 )
 
 p <- ggplot(plot_df, aes(x = days, y = prob, color = metric)) +
   annotate("rect", xmin = 29, xmax = 41, ymin = 0, ymax = 1.04,
            fill = col_green, alpha = 0.09) +
   geom_vline(xintercept = 29, linetype = "dashed", color = col_green, linewidth = 0.85) +
-  geom_line(linewidth = 1.25) +
+  geom_line(linewidth = 1.3) +
   geom_point(size = 2.6, shape = 21, fill = "white", stroke = 1.1) +
   annotate("text", x = 35, y = 0.55,
            label = "30+ Days\nSafe Buffer\n(Risk ≈ 0%)",
-           hjust = 0.5, color = "#1e6032", fontface = "bold", size = 4.0, lineheight = 1.1) +
+           hjust = 0.5, color = "#1e6032", fontface = "bold", size = 4.1, lineheight = 1.1) +
   scale_color_manual(values = c(
-    "Unfinished Work (Backlog)" = col_brown,
-    "Failure Risk (Score < 60)" = col_red,
-    "Severe Risk (Score < 30)"  = col_maroon
+    "Unfinished Work" = col_brown,
+    "Score < 60"      = col_red,
+    "Score < 30"      = col_maroon
   )) +
   scale_x_continuous(breaks = seq(5, 40, by = 5), limits = c(3, 41)) +
   scale_y_continuous(breaks = seq(0, 1, by = 0.25),
@@ -554,7 +573,7 @@ p <- ggplot(plot_df, aes(x = days, y = prob, color = metric)) +
                      labels = percent_format(accuracy = 1)) +
   labs(
     title    = "Notice Window vs. Backlog & Failure Risk",
-    subtitle = "Backlog builds once notice drops below ~28 days, pushing failure risk up sharply",
+    subtitle = "Backlog builds below ~28 days, pushing failure risk up sharply",
     x        = "Days of Notice Before Inspection",
     y        = "Probability"
   ) +
@@ -566,8 +585,359 @@ p <- ggplot(plot_df, aes(x = days, y = prob, color = metric)) +
 
 print(p)
 ```
+:::
+
+::: {.callout-side}
+**Planning takeaway**
+
+Unfinished work appears first—around **28 days**—and failure risk climbs steeply below **25 days**.
+
+→ Starting prep **~30 days out** keeps both backlog and failure risk near zero with a standard crew.
+:::
+::::
+
+## Finding 3 (cont.): Staffing Needs Spike Under 10 Days {.small-title}
+
+Minimum crew size needed to **clear all identified repairs** before inspection (99.9% chance of zero backlog):
+
+:::: {.split-fig}
+::: {.split-chart}
+```{r}
+#| label: staffing-curve
+#| fig-width: 7.6
+#| fig-height: 4.9
+
+staffing_df <- readRDS(here("results", "sensitivity", "t_start", "staffing_curve.rds"))
+
+col_maroon <- "#7f1d1d"
+y_top      <- max(staffing_df$required_techs, na.rm = TRUE)
+min_techs  <- min(staffing_df$required_techs, na.rm = TRUE)
+first_std  <- min(staffing_df$t_start[staffing_df$required_techs == min_techs], na.rm = TRUE)
+
+p <- ggplot(staffing_df, aes(x = t_start, y = required_techs)) +
+  annotate("rect", xmin = 3.5, xmax = 10, ymin = 0, ymax = y_top + 2.5,
+           fill = col_red, alpha = 0.07) +
+  annotate("rect", xmin = first_std, xmax = 25.5, ymin = 0, ymax = y_top + 2.5,
+           fill = col_green, alpha = 0.09) +
+  geom_vline(xintercept = 10, linetype = "dashed", color = col_red, linewidth = 0.8) +
+  geom_vline(xintercept = first_std, linetype = "dashed", color = col_green, linewidth = 0.8) +
+  geom_line(color = col_maroon, linewidth = 1.3) +
+  geom_point(shape = 21, fill = "white", color = col_maroon, size = 2.8, stroke = 1.15) +
+  annotate("text", x = 5.6, y = y_top * 0.24,
+           label = sprintf("< 10 Days\nSteep Surge\n(Up to %d)", y_top),
+           hjust = 0.5, color = col_maroon, fontface = "bold", size = 3.6, lineheight = 1.1) +
+  annotate("text", x = (10 + first_std) / 2, y = y_top * 0.56,
+           label = "11–16 Days\nSmall Flex\n(3–4 Techs)",
+           hjust = 0.5, color = col_dark, fontface = "bold", size = 3.6, lineheight = 1.1) +
+  annotate("text", x = (first_std + 25.5) / 2, y = y_top * 0.56,
+           label = sprintf("%d+ Days\nStandard Crew\n(%d Techs)", first_std, min_techs),
+           hjust = 0.5, color = "#1e6032", fontface = "bold", size = 3.6, lineheight = 1.1) +
+  scale_x_continuous(breaks = seq(5, 25, by = 5), limits = c(3.5, 25.5)) +
+  # To flip back to a right-rising countdown (25 -> 4), swap the line above for:
+  # scale_x_reverse(breaks = seq(5, 25, by = 5), limits = c(25.5, 3.5)) +
+  scale_y_continuous(breaks = scales::pretty_breaks(n = 6), limits = c(0, y_top + 2.5)) +
+  labs(
+    title    = "Minimum Crew Size to Clear All Repairs",
+    subtitle = "Technicians needed for a 99.9% chance of zero unfinished work (backlog)",
+    x        = "Days of Notice Before Inspection",
+    y        = "Required Technicians"
+  ) +
+  theme_slide(base_size = 13.5)
+
+print(p)
+```
+:::
+
+::: {.callout-side}
+**Planning takeaway**
+
+Labor demand is **non-linear**: cutting notice in half from **14 to 7 days** quadruples the required crew (3 → 12 techs), and under a week demands 22+.
+
+→ **Fixed trade sequences and wait times** cap how fast extra headcount can finish a building.
+:::
+::::
+
+## Finding 3 (cont.): The Hidden Cost of Short Notice {.small-title}
+
+Tight timelines first **inflate costs with overtime**, then appear "cheaper" only because repairs go unfinished:
+
+:::: {.split-fig}
+::: {.split-chart}
+```{r}
+#| label: time-crunch-cost
+#| fig-width: 7.6
+#| fig-height: 4.9
+
+sum_df_time <- readRDS(here("results", "sensitivity", "t_start", "master_time_crunch_study.rds"))
+
+col_purple <- "#681da8"
+col_grey   <- "#747775"
+col_brown  <- "#8d6e63"
+
+# Baseline cost = average total spend once notice is long enough to clear backlog without crunch
+base_rows <- sum_df_time[sum_df_time$param_val >= max(sum_df_time$param_val) - 5, ]
+base_cost <- mean(base_rows$total_cost_mean, na.rm = TRUE)
+
+# Peak overtime day
+ot_idx   <- which.max(sum_df_time$overtime_mean)
+ot_day   <- sum_df_time$param_val[ot_idx]
+ot_peak  <- sum_df_time$overtime_mean[ot_idx]
+tot_peak <- max(sum_df_time$total_cost_mean, na.rm = TRUE)
+
+# Shade only where backlog drives spend below the minimum full-completion cost
+gap_df <- sum_df_time[sum_df_time$param_val <= ot_day & sum_df_time$total_cost_mean < base_cost, ]
+
+plot_df <- rbind(
+  data.frame(days = sum_df_time$param_val, cost = sum_df_time$total_cost_mean, metric = "Total Prep Cost"),
+  data.frame(days = sum_df_time$param_val, cost = sum_df_time$overtime_mean,   metric = "Overtime Spend")
+)
+plot_df$metric <- factor(plot_df$metric, levels = c("Total Prep Cost", "Overtime Spend"))
+
+p <- ggplot(plot_df, aes(x = days, y = cost, color = metric)) +
+  # Shaded "missing work" gap below baseline completion cost
+  geom_ribbon(data = gap_df,
+              aes(x = param_val, ymin = total_cost_mean, ymax = base_cost),
+              fill = col_brown, alpha = 0.16, inherit.aes = FALSE) +
+  # Reference line: minimum cost to complete all identified repairs
+  geom_hline(yintercept = base_cost, linetype = "dashed", color = col_purple, linewidth = 0.85) +
+  geom_line(linewidth = 1.3) +
+  geom_point(size = 2.5, shape = 21, fill = "white", stroke = 1.1) +
+  # Direct labels
+  annotate("text", min(sum_df_time$param_val), y = base_cost * 1.08,
+           label = sprintf("Min. cost to finish all repairs (~%s)", scales::dollar(base_cost, accuracy = 100)),
+           hjust = 0, color = col_purple, fontface = "bold", size = 3.5) +
+  annotate("text", x = min(gap_df$param_val) + 1.5, y = base_cost * 0.72,
+           label = "Unspent =\nUnfinished Work\n(Backlog)",
+           hjust = 0, color = "#5d4037", fontface = "bold", size = 3.6, lineheight = 1.1) +
+  annotate("segment", x = ot_day + 5, xend = ot_day + 0.6,
+           y = ot_peak * 1.35, yend = ot_peak * 1.05,
+           color = col_grey, linewidth = 0.8,
+           arrow = arrow(length = unit(0.18, "cm"), type = "closed")) +
+  annotate("text", x = ot_day + 5.4, y = ot_peak * 1.38,
+           label = sprintf("Overtime peak\n(Day %d: %s)", ot_day, scales::dollar(ot_peak, accuracy = 100)),
+           hjust = 0, color = col_dark, fontface = "bold", size = 3.5, lineheight = 1.05) +
+  scale_color_manual(values = c(
+    "Total Prep Cost" = col_purple,
+    "Overtime Spend"  = col_grey
+  )) +
+  scale_x_continuous(breaks = seq(5, 40, by = 5), limits = c(3, 41)) +
+  scale_y_continuous(labels = scales::dollar_format(accuracy = 1),
+                     limits = c(0, max(tot_peak, base_cost) * 1.18)) +
+  labs(
+    title    = "Notice Window vs. Prep & Overtime Cost",
+    subtitle = "Spending dips below baseline when work is left undone, not from efficiency",
+    x        = "Days of Notice Before Inspection",
+    y        = "Mean Cost ($)"
+  ) +
+  theme_slide(base_size = 13.5) +
+  theme(
+    legend.position = "top",
+    legend.text     = element_text(size = 11.5, face = "bold")
+  )
+
+print(p)
+```
+:::
+
+::: {.callout-side}
+**Planning takeaway**
+
+**24–32 days:** Overtime buys time—pushing spend above the straight-time baseline (peaking at Day 25).
+
+**< 23 days:** Spending drops *below* the cost of finishing the work because repairs are abandoned into backlog.
+
+→ **30+ days of notice** protects both the inspection score *and* the overtime budget.
+:::
+::::
+
+
+## Finding 4: Finishing Too Early Lets Defects Return {.small-title}
+
+Varying the **finish-early gap** scenario parameter (with ample prep time) shows scores hold steady for ~3 weeks before dropping sharply:
+
+:::: {.split-fig}
+::: {.split-chart}
+```{r}
+#| label: post-prep-decay-2
+#| fig-width: 7.6
+#| fig-height: 4.9
+
+sum_df_decay <- readRDS(here("results", "sensitivity", "t_end", "master_decay_study.rds"))
+
+col_navy    <- "#041e49"
+col_blue_lt <- "#5292f9"
+
+plot_df <- rbind(
+  data.frame(days = sum_df_decay$param_val, score = sum_df_decay$score_median, metric = "Typical Score (Median)"),
+  data.frame(days = sum_df_decay$param_val, score = sum_df_decay$score_p05,    metric = "Worst-Case Floor (5th Percentile)")
+)
+
+plot_df$metric <- factor(
+  plot_df$metric,
+  levels = c("Typical Score (Median)", "Worst-Case Floor (5th Percentile)")
+)
+
+p <- ggplot(plot_df, aes(x = days, y = score, color = metric)) +
+  annotate("rect", xmin = 0, xmax = 22, ymin = 0, ymax = 88,
+           fill = col_green, alpha = 0.08) +
+  geom_ribbon(data = sum_df_decay,
+              aes(x = param_val, ymin = score_p05, ymax = score_median),
+              fill = "#a8c7fa", alpha = 0.22, inherit.aes = FALSE) +
+  geom_vline(xintercept = 22, linetype = "dashed", color = col_green, linewidth = 0.85) +
+  geom_hline(yintercept = 60, linetype = "dashed", color = col_red, linewidth = 0.85) +
+  geom_line(linewidth = 1.3) +
+  geom_point(size = 2.5, shape = 21, fill = "white", stroke = 1.1) +
+  annotate("text", x = 0.6, y = 55.5,
+           label = "Passing Threshold (60)",
+           hjust = 0, color = col_red, fontface = "bold", size = 3.5) +
+  annotate("text", x = 11, y = 28,
+           label = "First ~3 Weeks\nStable Margin\n(Minor Wear Absorbed)",
+           hjust = 0.5, color = "#1e6032", fontface = "bold", size = 3.8, lineheight = 1.1) +
+  scale_color_manual(values = c(
+    "Typical Score (Median)"            = col_navy,
+    "Worst-Case Floor (5th Percentile)" = col_blue_lt
+  )) +
+  scale_x_continuous(breaks = seq(0, 35, by = 5), limits = c(-0.5, 36)) +
+  scale_y_continuous(breaks = seq(0, 80, by = 20), limits = c(0, 88)) +
+  labs(
+    title    = "Post-Prep Wait Time vs. Inspection Score",
+    subtitle = "Worst-case scores cross below 60 after ~3 weeks; typical scores follow by Day 29",
+    x        = "Days Finished Before Inspection",
+    y        = "Inspection Score"
+  ) +
+  theme_slide(base_size = 13.5) +
+  theme(
+    legend.position = "top",
+    legend.text     = element_text(size = 11.2, face = "bold")
+  )
+
+print(p)
+```
+:::
+
+::: {.callout-side}
+**Planning takeaway**
+
+**0–22 days early:** Routine wear stays absorbed—even worst-case scores hold above 60.
+
+**Past 3 weeks:** Fresh wear compounds; worst-case scores fail by **Day 24** and typical scores drop below 60 by **Day 29**.
+
+→ Wrap up prep **within 3 weeks** of inspection, or schedule a brief refresh walk-through right before inspection day.
+:::
+::::
+
+## Finding 5: Problem Units Create a Sampling Lottery {.small-title}
+
+HUD inspects a **random subset** of apartments—so concentrating wear in a few units spikes failure risk, even with *fewer* total defects building-wide:
+
+:::: {.split-fig}
+::: {.split-chart}
+```{r}
+#| label: tenant-lottery-effect
+#| fig-width: 7.6
+#| fig-height: 4.9
+
+df <- readRDS(here("results", "sensitivity", "tenant_mix", "master_tenant_study.rds"))
+df$heavy_share <- 1 - df$param_val
+
+u_idx  <- which.min(df$heavy_share)
+pk_idx <- which.max(df$fail_risk_60)
+
+u_x   <- df$heavy_share[u_idx]
+u_y   <- df$fail_risk_60[u_idx]
+u_def <- df$avg_total_defects[u_idx]
+
+pk_x   <- df$heavy_share[pk_idx]
+pk_y   <- df$fail_risk_60[pk_idx]
+pk_def <- df$avg_total_defects[pk_idx]
+
+risk_mult <- pk_y / u_y
+y_upper   <- pk_y * 1.32
+
+p <- ggplot(df, aes(x = heavy_share, y = fail_risk_60)) +
+  geom_area(fill = col_red, alpha = 0.08) +
+  geom_line(color = col_red, linewidth = 1.3) +
+  geom_point(shape = 21, fill = "white", color = col_red, size = 2.4, stroke = 1.1) +
+  # Highlight the two anchor scenarios
+  geom_point(aes(x = u_x, y = u_y), color = "#1e6032", fill = col_green, shape = 21, size = 4.0, stroke = 1.2) +
+  geom_point(aes(x = pk_x, y = pk_y), color = "#7f1d1d", fill = col_red, shape = 21, size = 4.0, stroke = 1.2) +
+  # Peak callout
+  annotate("text", x = pk_x, y = pk_y * 1.17,
+           label = sprintf("Clustered wear: %.1f%% risk (%.1fx higher)\ndespite only ~%d total defects",
+                           pk_y * 100, risk_mult, round(pk_def, -1)),
+           hjust = 0.5, color = "#7f1d1d", fontface = "bold", size = 3.55, lineheight = 1.1) +
+  # Uniform baseline callout + arrow
+  annotate("segment", x = 0.048, xend = u_x + 0.005,
+           y = u_y * 0.80, yend = u_y * 0.96,
+           color = "#1e6032", linewidth = 0.8,
+           arrow = arrow(length = unit(0.18, "cm"), type = "closed")) +
+  annotate("text", x = 0.052, y = u_y * 0.72,
+           label = sprintf("Evenly spread wear: %.1f%% risk\n(~%d total defects across building)",
+                           u_y * 100, round(u_def, -1)),
+           hjust = 0, color = "#1e6032", fontface = "bold", size = 3.55, lineheight = 1.1) +
+  scale_x_continuous(breaks = seq(0, 0.30, by = 0.05),
+                     limits = c(-0.008, 0.31),
+                     labels = percent_format(accuracy = 1)) +
+  scale_y_continuous(breaks = scales::pretty_breaks(n = 5),
+                     limits = c(0, y_upper),
+                     labels = percent_format(accuracy = 1)) +
+  labs(
+    title    = "Concentrated Unit Wear vs. Inspection Failure Risk",
+    subtitle = "Failure risk (Score < 60) across buildings with similar or lower overall defect counts",
+    x        = "Proportion of High-Wear Units in Building",
+    y        = "Failure Risk (Score < 60)"
+  ) +
+  theme_slide(base_size = 13.5)
+
+print(p)
+```
+:::
+
+::: {.callout-side}
+**Planning takeaway**
+
+**Damage does not average out:** Drawing just 1–2 heavily worn units in HUD's random sample can drop an otherwise strong property below 60.
+
+→ **Prioritize targeted pre-inspections** on suspected high-wear apartments—for example, flagging unusually "quiet" units that rarely submit work orders to look for hidden deferred maintenance.
+:::
+::::
+
+## Summary: What we learn from simulations
+
+| Control Variable | Threshold / Cliff | Recommended Action |
+| :--- | :--- | :--- |
+| **Transit & Setup Tax** | **+34%** labor hours | Build travel and tool-swap overhead into schedules; batch repairs by unit/floor and stage parts to cut inter-unit trips. |
+| **Pre-Inspection Walks** | **85–90%+** catch rate | Standardize checklists; pre-inspect every unit at least twice with two independent reviewers. |
+| **Prep Start Window** | **~30 days** notice | Launch prep 4+ weeks out to avoid overtime spikes (Day 25) and unfinished backlog (< 23 days). |
+| **Short-Notice Surge** | **< 10 days** cliff | Use 1–2 floaters for 11–16 day crunches; avoid relying on last-week headcount surges. |
+| **Prep Finish Timing** | **≤ 3 weeks** before HUD | Wrap up repairs within 21–22 days of inspection, or schedule a targeted final refresh walk. |
+| **Unit Prioritization** | High-wear pockets | Audit suspected problem units first—including "quiet" apartments with few work orders. |
+: {.playbook-table}
 
 ::: {.callout-box}
-**Planning takeaway:** Unfinished work appears first—around 28 days—and failure risk climbs steeply below 25 days. <br>
-→ Starting prep **~30 days out** keeps both backlog and failure risk near zero with a standard crew.
+**Core takeaway:** Reliable scores come from **budgeting +34% transit time**, **starting ~30 days out and finishing within 3 weeks**, and **targeting high-risk units**.
+:::
+
+## Appendix: Data Sources & Configurable Inputs {visibility="uncounted"}
+
+Logistics, inspection rules, and property inputs live in separate config files:
+
+::: {.findings-list}
+- **Modular Scoring Rules:** Severity weights sit in an external table (currently HUD NSPIRE); adapting to other inspections only requires updating the scoring and sampling rules.
+- **Building Configuration:** Floor plan defining unit counts by type (studio, 1BR, 2BR) and each type's nature and count of potential defects (outlets, sinks, detectors, doors).
+- **Simulation Model Parameters:** Crew size, shift/overtime caps, transit delays, defect rates, and *min/typical/max* repair times and costs are sourced from a combination of web/AI research and on-the-ground maintenance experience.
+:::
+
+::: {.callout-box}
+**Site-specific updates:** Floor plans and model parameters can be edited directly in the config files for any property; automated calibration from historical work-order records is a potential future upgrade.
+:::
+
+## Appendix: How to Interpret Results {visibility="uncounted"}
+
+These simulations are designed as an operational planning tool rather than a point-score forecast:
+
+::: {.findings-list}
+- **Probabilities Over Single Scores:** Random unit sampling and daily wear prevent forecasting an exact score (81 vs. 86); instead, the simulator estimates pass odds, likely score ranges, and worst-case risk.
+- **Cliffs Over Exact Numbers:** Even with approximate inputs, sensitivity sweeps reliably locate *where operational cliffs sit* (notice windows, staffing surges, post-prep decay) and *which factors shift risk most*.
+- **Baseline Rules of Thumb:** Current runs provide practical planning ranges from configured estimates; a potential future upgrade would ingest historical work-order data to empirically calibrate defect rates and repair times.
 :::

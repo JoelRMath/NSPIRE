@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.10.19">
 
   <meta name="author" content="Joël R. Pradines, Ph.D.">
-  <meta name="dcterms.date" content="2026-11-27">
+  <meta name="dcterms.date" content="2026-11-28">
   <title>Optimizing HUD NSPIRE Scores With Simulated Inspections</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -36,7 +36,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="nspiresim_slides_files/libs/revealjs/dist/theme/quarto-6a78e3ec39b1294089e093b2ae9e82b6.css">
+  <link rel="stylesheet" href="nspiresim_slides_files/libs/revealjs/dist/theme/quarto-60ea78f9a6e1694aa39506611b663f9a.css">
   <link href="nspiresim_slides_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="nspiresim_slides_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="nspiresim_slides_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -145,7 +145,7 @@ Joël R. Pradines, Ph.D.
 </div>
 </div>
 
-  <p class="date">2026-11-27</p>
+  <p class="date">2026-11-28</p>
 </section>
 <section class="slide level2">
 <h2>Balancing Timing, Staffing, and Unit Variability</h2>
@@ -186,7 +186,7 @@ Joël R. Pradines, Ph.D.
 <p>Each task follows fixed <strong>sequence rules</strong> and <strong>random severity &amp; timing</strong>:</p>
 
 <img data-src="nspiresim_slides_files/figure-revealjs/sequence-and-door-1.png" width="3150" class="r-stretch"><div class="callout-box">
-<p><strong>Outcomes vary:</strong> Rare, severe issues span a wider range of repair times—so no two simulations play out the exact same way.</p>
+<p><strong>Outcomes vary:</strong> Rare, severe issues span a wider range of repair times—no two simulations play out the exact same way.</p>
 </div>
 </section>
 <section class="slide level2 small-title">
@@ -198,6 +198,19 @@ Joël R. Pradines, Ph.D.
 </div>
 </section>
 <section class="slide level2">
+<h2>Five Control Variables We Test</h2>
+<p>We vary one operational condition at a time across thousands of simulated inspections:</p>
+<div class="findings-list">
+<ul>
+<li><strong>1. Transit &amp; Tool-Swap Friction:</strong> How much do tool changes and inter-unit travel add to total repair hours?</li>
+<li><strong>2. Pre-Inspection Coverage:</strong> How thoroughly must a property be walked beforehand to keep failure risk low?</li>
+<li><strong>3. Notice Window &amp; Crew Size:</strong> How do shorter timelines affect backlog (unfinished repairs), overtime, and required headcount?</li>
+<li><strong>4. Finish-Early Gap:</strong> When repairs finish early, how quickly does everyday wear erode the score?</li>
+<li><strong>5. Concentration of Unit Wear:</strong> Under HUD’s random sampling, how does clustered wear (units with many defects) compare to evenly spread wear?</li>
+</ul>
+</div>
+</section>
+<section class="slide level2">
 <h2>Finding 1: Moving &amp; Tool Swaps Add 34% to Labor</h2>
 <p>Adding ~5 minutes for tool swaps inside a unit and ~15 minutes to move between apartments expands total labor time by <strong>a third</strong>:</p>
 
@@ -205,20 +218,204 @@ Joël R. Pradines, Ph.D.
 <p><strong>Planning takeaway:</strong> This gap isn’t inefficiency—it’s normal work practice. <br> → Group repairs by apartment to cut trips, and add a <strong>~35% buffer</strong> to raw repair estimates.</p>
 </div>
 </section>
-<section class="slide level2 compact">
+<section class="slide level2 small-title">
 <h2>Finding 2: Thorough Pre-Inspections Cut Failure Risk</h2>
 <p>Varying one scenario parameter—the share of defects caught upfront—shows how sharply risk falls past 60%:</p>
-
-<img data-src="nspiresim_slides_files/figure-revealjs/audit-catch-rate-1.png" width="3150" class="r-stretch"><div class="callout-box">
-<p><strong>Planning takeaway:</strong> Crews can only fix what gets flagged. → Targeting <strong>85–90%+ walk-through coverage</strong> eliminates most failure risk before repairs even begin.</p>
+<div class="split-fig">
+<div class="split-chart">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="nspiresim_slides_files/figure-revealjs/audit-catch-rate-1.png" width="2280"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="callout-side">
+<p><strong>Planning takeaway</strong></p>
+<p>Failure risk drops from <strong>~87%</strong> at 60% coverage to near <strong>0%</strong> by 85–90%.</p>
+<p>→ Targeting <strong>85–90%+ walk-through coverage</strong> eliminates most failure risk before repairs even begin (for instance use two independent pre-inspections).</p>
+</div>
 </div>
 </section>
 <section class="slide level2">
 <h2>Finding 3: Short Notice Creates a Backlog Cliff</h2>
-<p>Varying the <strong>days of notice</strong> scenario parameter with a standard crew shows how quickly unfinished work drives failure risk:</p>
-
-<img data-src="nspiresim_slides_files/figure-revealjs/time-crunch-backlog-1.png" width="3150" class="r-stretch"><div class="callout-box">
-<p><strong>Planning takeaway:</strong> Unfinished work appears first—around 28 days—and failure risk climbs steeply below 25 days. <br> → Starting prep <strong>~30 days out</strong> keeps both backlog and failure risk near zero with a standard crew.</p>
+<p>Varying the <strong>days of notice</strong> scenario parameter with a standard crew shows how quickly unfinished work (backlog) drives failure risk:</p>
+<div class="split-fig">
+<div class="split-chart">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="nspiresim_slides_files/figure-revealjs/time-crunch-backlog-1.png" width="2280"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="callout-side">
+<p><strong>Planning takeaway</strong></p>
+<p>Unfinished work appears first—around <strong>28 days</strong>—and failure risk climbs steeply below <strong>25 days</strong>.</p>
+<p>→ Starting prep <strong>~30 days out</strong> keeps both backlog and failure risk near zero with a standard crew.</p>
+</div>
+</div>
+</section>
+<section class="slide level2 small-title">
+<h2>Finding 3 (cont.): Staffing Needs Spike Under 10 Days</h2>
+<p>Minimum crew size needed to <strong>clear all identified repairs</strong> before inspection (99.9% chance of zero backlog):</p>
+<div class="split-fig">
+<div class="split-chart">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="nspiresim_slides_files/figure-revealjs/staffing-curve-1.png" width="2280"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="callout-side">
+<p><strong>Planning takeaway</strong></p>
+<p>Labor demand is <strong>non-linear</strong>: cutting notice in half from <strong>14 to 7 days</strong> quadruples the required crew (3 → 12 techs), and under a week demands 22+.</p>
+<p>→ <strong>Fixed trade sequences and wait times</strong> cap how fast extra headcount can finish a building.</p>
+</div>
+</div>
+</section>
+<section class="slide level2 small-title">
+<h2>Finding 3 (cont.): The Hidden Cost of Short Notice</h2>
+<p>Tight timelines first <strong>inflate costs with overtime</strong>, then appear “cheaper” only because repairs go unfinished:</p>
+<div class="split-fig">
+<div class="split-chart">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="nspiresim_slides_files/figure-revealjs/time-crunch-cost-1.png" width="2280"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="callout-side">
+<p><strong>Planning takeaway</strong></p>
+<p><strong>24–32 days:</strong> Overtime buys time—pushing spend above the straight-time baseline (peaking at Day 25).</p>
+<p><strong>&lt; 23 days:</strong> Spending drops <em>below</em> the cost of finishing the work because repairs are abandoned into backlog.</p>
+<p>→ <strong>30+ days of notice</strong> protects both the inspection score <em>and</em> the overtime budget.</p>
+</div>
+</div>
+</section>
+<section class="slide level2 small-title">
+<h2>Finding 4: Finishing Too Early Lets Defects Return</h2>
+<p>Varying the <strong>finish-early gap</strong> scenario parameter (with ample prep time) shows scores hold steady for ~3 weeks before dropping sharply:</p>
+<div class="split-fig">
+<div class="split-chart">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="nspiresim_slides_files/figure-revealjs/post-prep-decay-2-1.png" width="2280"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="callout-side">
+<p><strong>Planning takeaway</strong></p>
+<p><strong>0–22 days early:</strong> Routine wear stays absorbed—even worst-case scores hold above 60.</p>
+<p><strong>Past 3 weeks:</strong> Fresh wear compounds; worst-case scores fail by <strong>Day 24</strong> and typical scores drop below 60 by <strong>Day 29</strong>.</p>
+<p>→ Wrap up prep <strong>within 3 weeks</strong> of inspection, or schedule a brief refresh walk-through right before inspection day.</p>
+</div>
+</div>
+</section>
+<section class="slide level2 small-title">
+<h2>Finding 5: Problem Units Create a Sampling Lottery</h2>
+<p>HUD inspects a <strong>random subset</strong> of apartments—so concentrating wear in a few units spikes failure risk, even with <em>fewer</em> total defects building-wide:</p>
+<div class="split-fig">
+<div class="split-chart">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="nspiresim_slides_files/figure-revealjs/tenant-lottery-effect-1.png" width="2280"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="callout-side">
+<p><strong>Planning takeaway</strong></p>
+<p><strong>Damage does not average out:</strong> Drawing just 1–2 heavily worn units in HUD’s random sample can drop an otherwise strong property below 60.</p>
+<p>→ <strong>Prioritize targeted pre-inspections</strong> on suspected high-wear apartments—for example, flagging unusually “quiet” units that rarely submit work orders to look for hidden deferred maintenance.</p>
+</div>
+</div>
+</section>
+<section class="slide level2">
+<h2>Summary: What we learn from simulations</h2>
+<table class="playbook-table caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Control Variable</th>
+<th style="text-align: left;">Threshold / Cliff</th>
+<th style="text-align: left;">Recommended Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Transit &amp; Setup Tax</strong></td>
+<td style="text-align: left;"><strong>+34%</strong> labor hours</td>
+<td style="text-align: left;">Build travel and tool-swap overhead into schedules; batch repairs by unit/floor and stage parts to cut inter-unit trips.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Pre-Inspection Walks</strong></td>
+<td style="text-align: left;"><strong>85–90%+</strong> catch rate</td>
+<td style="text-align: left;">Standardize checklists; pre-inspect every unit at least twice with two independent reviewers.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Prep Start Window</strong></td>
+<td style="text-align: left;"><strong>~30 days</strong> notice</td>
+<td style="text-align: left;">Launch prep 4+ weeks out to avoid overtime spikes (Day 25) and unfinished backlog (&lt; 23 days).</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Short-Notice Surge</strong></td>
+<td style="text-align: left;"><strong>&lt; 10 days</strong> cliff</td>
+<td style="text-align: left;">Use 1–2 floaters for 11–16 day crunches; avoid relying on last-week headcount surges.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Prep Finish Timing</strong></td>
+<td style="text-align: left;"><strong>≤ 3 weeks</strong> before HUD</td>
+<td style="text-align: left;">Wrap up repairs within 21–22 days of inspection, or schedule a targeted final refresh walk.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Unit Prioritization</strong></td>
+<td style="text-align: left;">High-wear pockets</td>
+<td style="text-align: left;">Audit suspected problem units first—including “quiet” apartments with few work orders.</td>
+</tr>
+</tbody>
+</table>
+<div class="callout-box">
+<p><strong>Core takeaway:</strong> Reliable scores come from <strong>budgeting +34% transit time</strong>, <strong>starting ~30 days out and finishing within 3 weeks</strong>, and <strong>targeting high-risk units</strong>.</p>
+</div>
+</section>
+<section class="slide level2" data-visibility="uncounted">
+<h2>Appendix: Data Sources &amp; Configurable Inputs</h2>
+<p>Logistics, inspection rules, and property inputs live in separate config files:</p>
+<div class="findings-list">
+<ul>
+<li><strong>Modular Scoring Rubrics:</strong> Severity weights sit in an external table (currently HUD NSPIRE); adapting to other inspections only requires updating the rubric and sampling rule.</li>
+<li><strong>Building Configuration:</strong> Floor plan defining unit counts by type (studio, 1BR, 2BR) and each type’s nature and count of potential defects (outlets, sinks, detectors, doors).</li>
+<li><strong>Simulation Model Parameters:</strong> Crew size, shift/overtime caps, transit delays, defect rates, and <em>min/typical/max</em> repair times and costs—sourced from web/AI research and adjusted via on-the-ground maintenance experience.</li>
+</ul>
+</div>
+<div class="callout-box">
+<p><strong>Site-specific updates:</strong> Floor plans and model parameters can be edited directly in the config files for any property; automated calibration from historical work-order records is a potential future upgrade.</p>
 </div>
 
 </section>

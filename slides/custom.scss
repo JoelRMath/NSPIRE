@@ -193,21 +193,118 @@ $link-color-hover: #0056b3;
   margin: 0 auto !important;
 }
 
-.callout-side {
+.reveal .callout-side {
   background-color: #f9f9f9;
   border-left: 4px solid #2780e3;
   border-radius: 2px;
-  padding: 18px 20px;
+  padding: 14px 16px;
   color: #373a3c;
 }
 
-.callout-side p {
-  font-size: 0.78em;
-  line-height: 1.45;
+.reveal .callout-side p {
+  font-size: 0.66em;
+  line-height: 1.38;
   margin-top: 0;
-  margin-bottom: 0.7em;
+  margin-bottom: 0.55em;
 }
 
-.callout-side p:last-child {
+.reveal .callout-side p:last-child {
   margin-bottom: 0;
+}
+
+/* Compact 5-point overview list */
+.reveal .findings-list ul {
+  list-style: none;
+  margin: 10px 0 0 0;
+  padding: 0;
+}
+
+.reveal .findings-list li {
+  font-size: 0.70em;
+  line-height: 1.32;
+  padding: 8px 14px;
+  margin-bottom: 8px;
+  background-color: #f9f9f9;
+  border-left: 4px solid #2780e3;
+  border-radius: 2px;
+}
+
+.reveal .findings-list li:last-child {
+  margin-bottom: 0;
+}
+
+
+/* Two-column closing cards */
+.reveal .two-col-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 14px;
+}
+
+.reveal .info-card {
+  background-color: #f9f9f9;
+  border-top: 4px solid #2780e3;
+  border-radius: 3px;
+  padding: 18px 20px;
+}
+
+.reveal .info-card.accent-dark {
+  border-top-color: #041e49;
+}
+
+.reveal .info-card h3 {
+  font-size: 0.9em;
+  color: #041e49;
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.reveal .info-card ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.reveal .info-card li {
+  font-size: 0.72em;
+  line-height: 1.42;
+  margin-bottom: 8px;
+}
+
+/* Summary playbook table */
+.reveal .playbook-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-top: 8px;
+  margin-bottom: 12px;
+  font-size: 0.60em;
+}
+
+.reveal .playbook-table th:nth-child(1),
+.reveal .playbook-table td:nth-child(1) { width: 22%; }
+
+.reveal .playbook-table th:nth-child(2),
+.reveal .playbook-table td:nth-child(2) { width: 20%; }
+
+.reveal .playbook-table th:nth-child(3),
+.reveal .playbook-table td:nth-child(3) { width: 58%; }
+
+.reveal .playbook-table th {
+  background-color: #2780e3;
+  color: #ffffff;
+  text-align: left;
+  padding: 7px 10px;
+  font-weight: 600;
+  vertical-align: middle !important;
+}
+
+.reveal .playbook-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle !important;
+  line-height: 1.28;
+}
+.reveal .playbook-table tr:nth-child(even) td {
+  background-color: #f9fafb;
 }

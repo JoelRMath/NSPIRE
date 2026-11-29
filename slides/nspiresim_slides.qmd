@@ -18,6 +18,7 @@ format:
     margin: 0.04
     center: false
     fig-dpi: 300
+    embed-resources: true
     footer: "Operations Research Prototypes · NSPIRE Inspection Simulator"
 ---
 

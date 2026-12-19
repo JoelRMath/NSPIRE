@@ -1,157 +1,154 @@
 /*-- scss:defaults --*/
-$font-family-sans-serif: "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-$presentation-heading-font: $font-family-sans-serif;
-
-$body-bg: #ffffff;
-$body-color: #373a3c;
-$presentation-heading-color: #2780e3;
-$link-color: #007bff;
-$link-color-hover: #0056b3;
+$presentation-heading-color: #0073e6 !default;
+$link-color: #0073e6 !default;
 
 /*-- scss:rules --*/
-
-/* Title slide alignment */
-.reveal .quarto-title-block {
-  text-align: left !important;
+// --- 1. Global Body Font Size ---
+.reveal {
+  font-size: 30px !important;
 }
 
-.reveal .quarto-title-block .quarto-title-authors {
-  display: flex;
-  justify-content: flex-start !important;
-  margin-top: 1.2em;
-}
-
-.reveal .quarto-title-block .quarto-title-author {
-  padding-left: 0 !important;
-  font-size: 0.95em;
-  color: #555555;
-}
-
-.reveal .quarto-title-block .date {
-  color: #777777;
-  font-size: 0.85em;
-  margin-top: 0.4em;
-}
-
-#title-slide .subtitle {
-  color: #555555;
-  font-size: 1.15em;
-  font-weight: 400;
-  margin-bottom: 1.6em;
-}
-
-/* Content slides */
-.reveal .slides section:not(#title-slide) {
-  text-align: left !important;
-  padding-top: 0 !important;
+// --- 2. Header Sizes ---
+.reveal h1 {
+  font-size: 1.8em;
 }
 
 .reveal h2 {
-  color: #2780e3;
-  font-size: 1.25em;
-  font-weight: 600;
-  margin-top: 0 !important;
-  margin-bottom: 0.45em;
-  padding-bottom: 0.18em;
-  border-bottom: 2px solid #2780e3;
+  font-size: 1.5em;
 }
-.reveal p {
-  color: #373a3c;
+
+.reveal h3 {
+  font-size: 1.0em;
+}
+
+// --- 3. Title Slide Formatting (Centered by Reveal.js default) ---
+#title-slide .title {
+  color: #0073e6 !important;
+  font-size: 2.1em !important;
+}
+
+#title-slide .subtitle {
+  color: #3170ED !important;
+  font-size: 1.35em !important;
+  margin-top: 0.6em;
+}
+
+// --- 4. Shared Helpers (from SupplyOrg style.scss) ---
+.bullet-desc {
   font-size: 0.85em;
-  line-height: 1.4;
+  color: #444444;
+}
+
+.accent-blue {
+  color: $presentation-heading-color !important;
+}
+
+.slide-subtitle {
+  display: block;
+  color: #3170ED;
+  font-size: 1.05em;
+  font-weight: 600;
+  margin-top: -0.35em;
   margin-bottom: 0.6em;
 }
 
-.reveal ul, .reveal ol {
-  margin-top: 0.3em;
-  margin-bottom: 0.6em;
-}
-
-.reveal li {
-  color: #373a3c;
+.compact-list ul,
+.compact-list ol {
   font-size: 0.84em;
-  line-height: 1.4;
-  margin-bottom: 0.45em;
+  line-height: 1.35;
 }
 
-.reveal a {
-  text-decoration: none;
-  color: #007bff;
+.compact-list li {
+  margin-bottom: 0.35em;
 }
 
-.reveal a:hover {
-  color: #0056b3;
-  text-decoration: underline;
+.ideas-bar {
+  margin-top: 0.55em;
+  padding: 0.35em 0.8em;
+  background-color: #F8FAFC;
+  border-left: 4px solid #0073e6;
+  border-radius: 4px;
+  font-size: 0.80em;
+  line-height: 1.36;
+  color: #334155;
 }
 
-/* 3-card grid (used on Slide 1) */
-.card-grid {
+.ideas-bar p {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.36;
+}
+
+.closing-mantra {
+  margin-top: 0.9em;
+  padding: 0.65em 1em;
+  background-color: #EFF6FF;
+  border: 2px solid #0073e6;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.92em;
+  line-height: 1.45;
+  color: #1E293B;
+}
+
+.closing-mantra p {
+  margin: 0;
+  font-size: 1em;
+  line-height: inherit;
+}
+
+.reveal .closing-mantra.closing-compact {
+  margin-top: 0.65em;
+  padding: 0.52em 0.9em;
+  font-size: 0.74em;
+  line-height: 1.36;
+}
+
+// --- 5. Slide 2: 3-Card Constraint Grid ---
+.reveal .card-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-top: 22px;
+  gap: 18px;
+  margin-top: 0.35em;
 }
 
-.card {
-  background-color: #f9f9f9;
-  border: 1px solid #eeeeee;
-  border-top: 4px solid #2780e3;
-  border-radius: 2px;
-  padding: 16px 18px;
-  font-size: 0.82em;
+.reveal .card {
+  background-color: #F8FAFC;
+  border: 1px solid #DBEAFE;
+  border-top: 4px solid #0073e6;
+  border-radius: 6px;
+  padding: 0.65em 0.75em;
+  font-size: 0.72em;
+  line-height: 1.38;
+  color: #334155;
 }
 
-.card-title {
+.reveal .card p {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.38;
+}
+
+.reveal .card p + p {
+  margin-top: 0.4em;
+}
+
+.reveal .card-title {
   display: block;
-  margin-bottom: 8px;
-  color: #2780e3;
+  color: #0073e6;
   font-size: 1.06em;
   font-weight: 700;
 }
 
-/* Callout box */
-.callout-box {
-  background-color: #f9f9f9;
-  border-left: 4px solid #2780e3;
-  border-radius: 2px;
-  padding: 14px 18px;
-  margin-top: 20px;
-  font-size: 0.83em;
-  color: #373a3c;
-}
-
-/* Footer & progress bar */
-.reveal .footer {
-  color: #777777;
-  font-size: 0.55em;
-}
-
-.reveal .progress {
-  color: #2780e3;
-}
-
-/* Optional compact mode for denser slides: add {.compact} to the ## heading */
-.compact p, .compact li {
-  font-size: 0.76em;
-  line-height: 1.35;
-  margin-bottom: 0.35em;
-}
-
-.compact .callout-box {
-  font-size: 0.76em;
-  padding: 10px 16px;
-  margin-top: 14px;
-}
-
-/* Scale R plots to full slide width while preserving aspect ratio */
+// --- 6. Figure Scaling (Full-Width & Split-Figure Layouts) ---
+// Calibrated for 30px root on default 1050x700 Reveal.js canvas
 .reveal .cell-output-display,
 .reveal .cell-output-display p,
 .reveal .cell-output-display figure {
   text-align: center !important;
-  margin: 6px auto !important;
+  margin: 4px auto !important;
 }
 
-/* Center all slide figures (including Quarto auto-stretched plots) */
 .reveal .slides section .r-stretch,
 .reveal .slides section .cell-output-display img,
 .reveal .slides section .quarto-figure img,
@@ -161,25 +158,24 @@ $link-color-hover: #0056b3;
   margin-right: auto !important;
 }
 
-/* Slightly smaller slide title for longer headings */
-.reveal .slides section.small-title h2 {
-  font-size: 1.3em;
+.reveal .full-chart .cell-output-display,
+.reveal .full-chart p {
+  margin: 0 auto !important;
 }
 
-/* Side-by-side figure + right callout layout */
+.reveal .full-chart img {
+  width: auto !important;
+  max-width: 100% !important;
+  max-height: 410px !important;
+  height: auto !important;
+}
+
 .split-fig {
   display: grid;
-  grid-template-columns: 2.15fr 1fr;
-  gap: 24px;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 20px;
   align-items: center;
-  margin-top: 10px;
-}
-
-.split-fig.boxed {
-  background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 4px;
-  padding: 16px 20px;
+  margin-top: 0.25em;
 }
 
 .split-fig .split-chart p {
@@ -189,122 +185,180 @@ $link-color-hover: #0056b3;
 .split-fig .split-chart img {
   width: 100% !important;
   height: auto !important;
-  max-height: 490px !important;
+  max-height: 460px !important;
   margin: 0 auto !important;
 }
 
+// Clean container (vertical bar lives on each fragment so it grows step-by-step)
 .reveal .callout-side {
-  background-color: #f9f9f9;
-  border-left: 4px solid #2780e3;
-  border-radius: 2px;
-  padding: 14px 16px;
-  color: #373a3c;
+  padding: 0;
+  color: #334155;
 }
 
-.reveal .callout-side p {
-  font-size: 0.66em;
-  line-height: 1.38;
-  margin-top: 0;
-  margin-bottom: 0.55em;
-}
-
-.reveal .callout-side p:last-child {
-  margin-bottom: 0;
-}
-
-/* Compact 5-point overview list */
-.reveal .findings-list ul {
-  list-style: none;
-  margin: 10px 0 0 0;
+.reveal .callout-side .incremental {
+  margin: 0;
   padding: 0;
 }
 
-.reveal .findings-list li {
-  font-size: 0.70em;
-  line-height: 1.32;
-  padding: 8px 14px;
-  margin-bottom: 8px;
-  background-color: #f9f9f9;
-  border-left: 4px solid #2780e3;
-  border-radius: 2px;
-}
-
-.reveal .findings-list li:last-child {
-  margin-bottom: 0;
-}
-
-
-/* Two-column closing cards */
-.reveal .two-col-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  margin-top: 14px;
-}
-
-.reveal .info-card {
-  background-color: #f9f9f9;
-  border-top: 4px solid #2780e3;
-  border-radius: 3px;
-  padding: 18px 20px;
-}
-
-.reveal .info-card.accent-dark {
-  border-top-color: #041e49;
-}
-
-.reveal .info-card h3 {
-  font-size: 0.9em;
-  color: #041e49;
-  margin-top: 0;
-  margin-bottom: 10px;
-}
-
-.reveal .info-card ul {
+.reveal .callout-side ul {
+  list-style: none;
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
 }
 
-.reveal .info-card li {
-  font-size: 0.72em;
-  line-height: 1.42;
-  margin-bottom: 8px;
+.reveal .callout-side li {
+  font-size: 0.68em;
+  line-height: 1.34;
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-left: 4px solid #0073e6;
 }
 
-/* Summary playbook table */
-.reveal .playbook-table {
+.reveal .callout-side li + li {
+  padding-top: 14px;
+}
+
+.reveal .callout-side li p {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.34;
+}
+
+.reveal .callout-side p {
+  font-size: 0.68em;
+  line-height: 1.34;
+  margin: 0 0 0.5em 0;
+}
+
+.reveal .callout-side .takeaway-note {
+  position: relative;
+  margin-top: 14px;
+  padding: 10px 14px 10px 16px;
+  background-color: #EFF6FF;
+  border-left: 4px solid #0073e6;
+  border-radius: 0 4px 4px 0;
+  font-size: 0.64em;
+  line-height: 1.32;
+  color: #1E293B;
+}
+
+// Seamless vertical bar bridging the 14px gap above .takeaway-note
+.reveal .callout-side .takeaway-note::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -14.5px;
+  width: 4px;
+  height: 15px;
+  background-color: #0073e6;
+}
+
+.reveal .callout-side .takeaway-note p {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.32;
+}
+
+// --- 7. Slide 14: Summary Table ---
+.reveal .pm-table-wrap table {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  margin-top: 8px;
-  margin-bottom: 12px;
-  font-size: 0.60em;
+  margin: 0.25em 0 0.45em 0;
+  font-size: 0.58em;
+  line-height: 1.32;
 }
 
-.reveal .playbook-table th:nth-child(1),
-.reveal .playbook-table td:nth-child(1) { width: 22%; }
-
-.reveal .playbook-table th:nth-child(2),
-.reveal .playbook-table td:nth-child(2) { width: 20%; }
-
-.reveal .playbook-table th:nth-child(3),
-.reveal .playbook-table td:nth-child(3) { width: 58%; }
-
-.reveal .playbook-table th {
-  background-color: #2780e3;
+.reveal .pm-table-wrap table thead th {
+  background-color: #0073e6;
   color: #ffffff;
+  font-weight: 600;
   text-align: left;
   padding: 7px 10px;
-  font-weight: 600;
-  vertical-align: middle !important;
+  border-bottom: 3px solid #3170ED;
+  vertical-align: middle;
 }
 
-.reveal .playbook-table td {
-  padding: 6px 10px;
-  border-bottom: 1px solid #e5e7eb;
-  vertical-align: middle !important;
-  line-height: 1.28;
+.reveal .pm-table-wrap table tbody td {
+  padding: 7px 10px;
+  vertical-align: middle;
+  border-bottom: 1px solid #dbe4ee;
+  color: #334155;
+  white-space: normal;
 }
-.reveal .playbook-table tr:nth-child(even) td {
-  background-color: #f9fafb;
+
+.reveal .pm-table-wrap table tbody tr:nth-child(even) {
+  background-color: #F8FAFC;
+}
+
+.reveal .pm-table-wrap table th:nth-child(1),
+.reveal .pm-table-wrap table td:nth-child(1) {
+  width: 24%;
+}
+
+.reveal .pm-table-wrap table tbody td:nth-child(1) {
+  font-weight: 600;
+  color: #1E293B;
+}
+
+.reveal .pm-table-wrap table th:nth-child(2),
+.reveal .pm-table-wrap table td:nth-child(2) {
+  width: 20%;
+}
+
+.reveal .pm-table-wrap table th:nth-child(3),
+.reveal .pm-table-wrap table td:nth-child(3) {
+  width: 56%;
+}
+
+// --- 8. Vertically Center Content Under Slide Header (and Optional Intro Line) ---
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]):not([hidden]):not([style*="display: none"]):not([style*="display:none"]) {
+  display: flex !important;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  padding-bottom: 1.1em; // Keeps centered content clear of footer and slide number
+}
+
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]) > h2 {
+  flex-shrink: 0;
+  margin-bottom: 0.35em;
+}
+
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]) > h2 + p:not(:has(.slide-subtitle)) {
+  flex-shrink: 0;
+  font-size: 0.78em;
+  line-height: 1.32;
+  color: #475569;
+  margin: -0.1em 0 0.45em 0;
+}
+
+// Keep .slide-subtitle or intro <p> tucked under h2; center content below it as one block
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]) > h2 + *:not(p),
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]) > h2 + p + * {
+  margin-top: auto !important;
+}
+
+.reveal .slides > section.level2:not(#title-slide):not([data-background-image]) > :last-child {
+  margin-bottom: auto !important;
+}
+
+// --- 9. Footer: Author & Dynamic Date (via footer-date.html) ---
+.reveal .deck-footer {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--r-main-font);
+  font-size: 0.45em; // ~13.5px at 30px root
+  color: #64748B;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.reveal:has(#title-slide.present) .deck-footer,
+.reveal:has(section.present[data-background-image]) .deck-footer {
+  display: none;
 }

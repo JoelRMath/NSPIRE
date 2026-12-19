@@ -3,23 +3,15 @@ title: "Optimizing HUD NSPIRE Scores With Simulated Inspections"
 subtitle: "Insights from 1,000+ Virtual Inspections on Timing, Staffing, and Predictability"
 author: "Joël R. Pradines, Ph.D."
 date: today
-title-slide-attributes:
-  data-background-gradient: "linear-gradient(to bottom, #2780e3 0%, #2780e3 2.5%, #ffffff 2.5%, #ffffff 100%)"
 format:
   revealjs:
-    theme: [simple, custom.scss]
-    controls: true
+    theme: [default, custom.scss]
     slide-number: true
-    history: false
-    hash-type: number
-    width: 1280
-    height: 800
-    max-scale: 4
-    margin: 0.04
-    center: false
-    fig-dpi: 300
+    transition: slide
     embed-resources: true
-    footer: "Operations Research Prototypes · NSPIRE Inspection Simulator"
+    link-external-newwindow: true
+    fig-dpi: 300
+    include-after-body: footer-date.html
 ---
 
 ```{r}
@@ -58,46 +50,51 @@ theme_slide <- function(base_size = 15) {
 Preparing a property for a HUD NSPIRE inspection means balancing three constraints at the same time:
 
 :::: {.card-grid}
-::: {.card}
+::: {.card .fragment}
 [1. Plan for Time & Capacity]{.card-title}
 
 Matching crew capacity to the prep window lets teams cover both high-priority safety items and routine fixes at a sustainable pace.
 :::
 
-::: {.card}
+::: {.card .fragment}
 [2. Freshness of Repairs]{.card-title}
 
 Apartments are active living spaces. Completing prep too early gives everyday wear time to resurface before inspection day.
 :::
 
-::: {.card}
+::: {.card .fragment}
 [3. Random Unit Sampling]{.card-title}
 
 HUD evaluates a **random sample** of units. High wear concentrated in just a few apartments can significantly swing the final score.
 :::
 ::::
 
-::: {.callout-box}
-**The goal:** Pair on-the-ground maintenance expertise with virtual dry runs to map out realistic timelines, staffing buffers, and inspection priorities.
+::: {.ideas-bar .fragment}
+[**The goal:**]{.accent-blue} Pair on-the-ground maintenance expertise with virtual dry runs to map out realistic timelines, staffing buffers, and inspection priorities.
 :::
 
-## How One Simulation Works {.compact}
+## How One Simulation Works
 
 We fix a **scenario**—crew size, days before inspection, and the proportion of defects identified during the pre-inspection walk. One simulation then runs in four steps:
+
+::: {.incremental .compact-list}
 
 1. **Random Defects & Repair Times:** Across the 50 units, where defects occur, their type and severity, and how long each fix takes are **randomly** drawn.
 2. **Repairs:** Technicians work through the identified defects within the allotted timeline and crew capacity, including transit between units and short breaks.
 3. **Sequence:** Execution **order** follows rules tied to each defect's type and severity—required trade order, curing wait times, vendor times, and safety priority.
 4. **HUD Random Sampling & Scoring:** A **random** subset of units is selected and scored under NSPIRE rules, yielding **one** final score.
 
-::: {.callout-box}
-**Two pieces drive simulations:** fixed **sequence rules** and **random variations** (defect locations, repair times, and HUD's unit draw)—producing a unique outcome (time and score) for each simulation of a fixed scenario.
 :::
 
-## Inside One Simulation: Sequence, Severity & Timing {.small-title}
+::: {.ideas-bar .fragment}
+[**Two pieces drive simulations:**]{.accent-blue} fixed **sequence rules** and **random variations** (defect locations, repair times, and HUD's unit draw)—producing a unique outcome (time and score) for each simulation of a fixed scenario.
+:::
+
+## Inside One Simulation: Sequence, Severity & Timing
 
 Each task follows fixed **sequence rules** and **random severity & timing**:
 
+::: {.full-chart .fragment}
 ```{r}
 #| label: sequence-and-door
 #| fig-width: 10.5
@@ -232,15 +229,17 @@ p_door <- ggplot() +
 
 p_seq + p_door + plot_layout(widths = c(1, 1.7))
 ```
-
-::: {.callout-box}
-**Outcomes vary:** Rare, severe issues span a wider range of repair times—no two simulations play out the exact same way.
 :::
 
-## What We Learn With 1,000+ Simulations Per Scenario {.small-title}
+::: {.ideas-bar .fragment}
+[**Outcomes vary:**]{.accent-blue} Rare, severe issues span a wider range of repair times—no two simulations play out the exact same way.
+:::
+
+## What We Learn With 1,000+ Simulations Per Scenario
 
 Holding **one scenario** fixed, 1,000+ simulations show the **range** of scores—estimating both the **expected score** and the **failure risk**:
 
+::: {.full-chart .fragment}
 ```{r}
 #| label: many-simulations
 #| fig-width: 10.5
@@ -373,27 +372,31 @@ p_metrics <- ggplot() +
 
 p_runs + p_dist + p_metrics + plot_layout(widths = c(1.0, 1.55, 1.0))
 ```
+:::
 
-::: {.callout-box}
-**Next:** We adjust **one scenario parameter at a time** (notice window, crew size, pre-check thoroughness) and track how expected score and failure risk respond.
+::: {.ideas-bar .fragment}
+[**Next:**]{.accent-blue} We adjust **one scenario parameter at a time** (notice window, crew size, pre-check thoroughness) and track how expected score and failure risk respond.
 :::
 
 ## Five Control Variables We Test
 
 We vary one operational condition at a time across thousands of simulated inspections:
 
-::: {.findings-list}
-- **1. Transit & Tool-Swap Friction:** How much do tool changes and inter-unit travel add to total repair hours?
-- **2. Pre-Inspection Coverage:** How thoroughly must a property be walked beforehand to keep failure risk low?
-- **3. Notice Window & Crew Size:** How do shorter timelines affect backlog (unfinished repairs), overtime, and required headcount?
-- **4. Finish-Early Gap:** When repairs finish early, how quickly does everyday wear erode the score?
-- **5. Concentration of Unit Wear:** Under HUD's random sampling, how does clustered wear (units with many defects) compare to evenly spread wear?
+::: {.incremental .compact-list}
+
+- **1. Transit & Tool-Swap Friction** <br> [How much do tool changes and inter-unit travel add to total repair hours?]{.bullet-desc}
+- **2. Pre-Inspection Coverage** <br> [How thoroughly must a property be walked beforehand to keep failure risk low?]{.bullet-desc}
+- **3. Notice Window & Crew Size** <br> [How do shorter timelines affect backlog (unfinished repairs), overtime, and required headcount?]{.bullet-desc}
+- **4. Finish-Early Gap** <br> [When repairs finish early, how quickly does everyday wear erode the score?]{.bullet-desc}
+- **5. Concentration of Unit Wear** <br> [Under HUD's random sampling, how does clustered wear (units with many defects) compare to evenly spread wear?]{.bullet-desc}
+
 :::
 
 ## Finding 1: Moving & Tool Swaps Add 34% to Labor
 
 Adding ~5 minutes for tool swaps inside a unit and ~15 minutes to move between apartments expands total labor time by **a third**:
 
+::: {.full-chart .fragment}
 ```{r}
 #| label: transit-friction
 #| fig-width: 10.5
@@ -452,18 +455,19 @@ ggplot(plot_data, aes(x = Total_Hours, fill = Scenario, color = Scenario)) +
     panel.grid.major.y = element_blank()
   )
 ```
+:::
 
-::: {.callout-box}
-**Planning takeaway:** This gap isn't inefficiency—it's normal work practice. <br>
+::: {.ideas-bar .fragment}
+[**Planning takeaway:**]{.accent-blue} This gap isn't inefficiency—it's normal work practice. <br>
 → Group repairs by apartment to cut trips, and add a **~35% buffer** to raw repair estimates.
 :::
 
-## Finding 2: Thorough Pre-Inspections Cut Failure Risk {.small-title}
+## Finding 2: Thorough Pre-Inspections Cut Failure Risk
 
 Varying one scenario parameter—the share of defects caught upfront—shows how sharply risk falls past 60%:
 
-:::: {.split-fig}
-::: {.split-chart}
+::::: {.split-fig}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: audit-catch-rate
 #| fig-width: 7.6
@@ -516,23 +520,25 @@ p <- ggplot(plot_df, aes(x = catch_rate, y = risk, color = metric)) +
 
 print(p)
 ```
+::::
+
+:::: {.callout-side}
+::: incremental
+- Failure risk drops from **~87%** at 60% coverage to near **0%** by 85–90%.
 :::
 
-::: {.callout-side}
-**Planning takeaway**
-
-Failure risk drops from **~87%** at 60% coverage to near **0%** by 85–90%.
-
-→ Targeting **85–90%+ walk-through coverage** eliminates most failure risk before repairs even begin (for instance use two independent pre-inspections).
+::: {.takeaway-note .fragment}
+[**Planning takeaway:**]{.accent-blue} Targeting **85–90%+ walk-through coverage** eliminates most failure risk before repairs even begin (for instance use two independent pre-inspections).
 :::
 ::::
+:::::
 
 ## Finding 3: Short Notice Creates a Backlog Cliff
 
 Varying the **days of notice** scenario parameter with a standard crew shows how quickly unfinished work (backlog) drives failure risk:
 
-:::: {.split-fig}
-::: {.split-chart}
+::::: {.split-fig}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: time-crunch-backlog
 #| fig-width: 7.6
@@ -586,23 +592,25 @@ p <- ggplot(plot_df, aes(x = days, y = prob, color = metric)) +
 
 print(p)
 ```
-:::
-
-::: {.callout-side}
-**Planning takeaway**
-
-Unfinished work appears first—around **28 days**—and failure risk climbs steeply below **25 days**.
-
-→ Starting prep **~30 days out** keeps both backlog and failure risk near zero with a standard crew.
-:::
 ::::
 
-## Finding 3 (cont.): Staffing Needs Spike Under 10 Days {.small-title}
+:::: {.callout-side}
+::: incremental
+- Unfinished work appears first—around **28 days**—and failure risk climbs steeply below **25 days**.
+:::
+
+::: {.takeaway-note .fragment}
+[**Planning takeaway:**]{.accent-blue} Starting prep **~30 days out** keeps both backlog and failure risk near zero with a standard crew.
+:::
+::::
+:::::
+
+## Finding 3 (cont.): Staffing Needs Spike Under 10 Days
 
 Minimum crew size needed to **clear all identified repairs** before inspection (99.9% chance of zero backlog):
 
-:::: {.split-fig}
-::: {.split-chart}
+::::: {.split-fig}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: staffing-curve
 #| fig-width: 7.6
@@ -647,23 +655,25 @@ p <- ggplot(staffing_df, aes(x = t_start, y = required_techs)) +
 
 print(p)
 ```
-:::
-
-::: {.callout-side}
-**Planning takeaway**
-
-Labor demand is **non-linear**: cutting notice in half from **14 to 7 days** quadruples the required crew (3 → 12 techs), and under a week demands 22+.
-
-→ **Fixed trade sequences and wait times** cap how fast extra headcount can finish a building.
-:::
 ::::
 
-## Finding 3 (cont.): The Hidden Cost of Short Notice {.small-title}
+:::: {.callout-side}
+::: incremental
+- Labor demand is **non-linear**: cutting notice in half from **14 to 7 days** quadruples the required crew (3 → 12 techs), and under a week demands 22+.
+:::
+
+::: {.takeaway-note .fragment}
+[**Planning takeaway:**]{.accent-blue} **Fixed trade sequences and wait times** cap how fast extra headcount can finish a building.
+:::
+::::
+:::::
+
+## Finding 3 (cont.): The Hidden Cost of Short Notice
 
 Tight timelines first **inflate costs with overtime**, then appear "cheaper" only because repairs go unfinished:
 
-:::: {.split-fig}
-::: {.split-chart}
+::::: {.split-fig}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: time-crunch-cost
 #| fig-width: 7.6
@@ -738,26 +748,26 @@ p <- ggplot(plot_df, aes(x = days, y = cost, color = metric)) +
 
 print(p)
 ```
-:::
-
-::: {.callout-side}
-**Planning takeaway**
-
-**24–32 days:** Overtime buys time—pushing spend above the straight-time baseline (peaking at Day 25).
-
-**< 23 days:** Spending drops *below* the cost of finishing the work because repairs are abandoned into backlog.
-
-→ **30+ days of notice** protects both the inspection score *and* the overtime budget.
-:::
 ::::
 
+:::: {.callout-side}
+::: incremental
+- **24–32 days:** Overtime buys time—pushing spend above the straight-time baseline (peaking at Day 25).
+- **< 23 days:** Spending drops *below* the cost of finishing the work because repairs are abandoned into backlog.
+:::
 
-## Finding 4: Finishing Too Early Lets Defects Return {.small-title}
+::: {.takeaway-note .fragment}
+[**Planning takeaway:**]{.accent-blue} **30+ days of notice** protects both the inspection score *and* the overtime budget.
+:::
+::::
+:::::
+
+## Finding 4: Finishing Too Early Lets Defects Return
 
 Varying the **finish-early gap** scenario parameter (with ample prep time) shows scores hold steady for ~3 weeks before dropping sharply:
 
-:::: {.split-fig}
-::: {.split-chart}
+::::: {.split-fig}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: post-prep-decay-2
 #| fig-width: 7.6
@@ -814,25 +824,26 @@ p <- ggplot(plot_df, aes(x = days, y = score, color = metric)) +
 
 print(p)
 ```
-:::
-
-::: {.callout-side}
-**Planning takeaway**
-
-**0–22 days early:** Routine wear stays absorbed—even worst-case scores hold above 60.
-
-**Past 3 weeks:** Fresh wear compounds; worst-case scores fail by **Day 24** and typical scores drop below 60 by **Day 29**.
-
-→ Wrap up prep **within 3 weeks** of inspection, or schedule a brief refresh walk-through right before inspection day.
-:::
 ::::
 
-## Finding 5: Problem Units Create a Sampling Lottery {.small-title}
+:::: {.callout-side}
+::: incremental
+- **0–22 days early:** Routine wear stays absorbed—even worst-case scores hold above 60.
+- **Past 3 weeks:** Fresh wear compounds; worst-case scores fail by **Day 24** and typical scores drop below 60 by **Day 29**.
+:::
+
+::: {.takeaway-note .fragment}
+[**Planning takeaway:**]{.accent-blue} Wrap up prep **within 3 weeks** of inspection, or schedule a brief refresh walk-through right before inspection day.
+:::
+::::
+:::::
+
+## Finding 5: Problem Units Create a Sampling Lottery
 
 HUD inspects a **random subset** of apartments—so concentrating wear in a few units spikes failure risk, even with *fewer* total defects building-wide:
 
-:::: {.split-fig}
-::: {.split-chart}
+::::: {.split-fig}
+:::: {.split-chart .fragment}
 ```{r}
 #| label: tenant-lottery-effect
 #| fig-width: 7.6
@@ -892,19 +903,22 @@ p <- ggplot(df, aes(x = heavy_share, y = fail_risk_60)) +
 
 print(p)
 ```
+::::
+
+:::: {.callout-side}
+::: incremental
+- **Damage does not average out:** Drawing just 1–2 heavily worn units in HUD's random sample can drop an otherwise strong property below 60.
 :::
 
-::: {.callout-side}
-**Planning takeaway**
-
-**Damage does not average out:** Drawing just 1–2 heavily worn units in HUD's random sample can drop an otherwise strong property below 60.
-
-→ **Prioritize targeted pre-inspections** on suspected high-wear apartments—for example, flagging unusually "quiet" units that rarely submit work orders to look for hidden deferred maintenance.
+::: {.takeaway-note .fragment}
+[**Planning takeaway:**]{.accent-blue} **Prioritize targeted pre-inspections** on suspected high-wear apartments—for example, flagging unusually "quiet" units that rarely submit work orders to look for hidden deferred maintenance.
 :::
 ::::
+:::::
 
 ## Summary: What we learn from simulations
 
+::: {.pm-table-wrap}
 | Control Variable | Threshold / Cliff | Recommended Action |
 | :--- | :--- | :--- |
 | **Transit & Setup Tax** | **+34%** labor hours | Build travel and tool-swap overhead into schedules; batch repairs by unit/floor and stage parts to cut inter-unit trips. |
@@ -913,32 +927,36 @@ print(p)
 | **Short-Notice Surge** | **< 10 days** cliff | Use 1–2 floaters for 11–16 day crunches; avoid relying on last-week headcount surges. |
 | **Prep Finish Timing** | **≤ 3 weeks** before HUD | Wrap up repairs within 21–22 days of inspection, or schedule a targeted final refresh walk. |
 | **Unit Prioritization** | High-wear pockets | Audit suspected problem units first—including "quiet" apartments with few work orders. |
-: {.playbook-table}
+:::
 
-::: {.callout-box}
-**Core takeaway:** Reliable scores come from **budgeting +34% transit time**, **starting ~30 days out and finishing within 3 weeks**, and **targeting high-risk units**.
+::: {.closing-mantra .closing-compact .fragment}
+[**Core takeaway:**]{.accent-blue} Reliable scores come from **budgeting +34% transit time**, **starting ~30 days out and finishing within 3 weeks**, and **targeting high-risk units**.
 :::
 
 ## Appendix: Data Sources & Configurable Inputs {visibility="uncounted"}
 
 Logistics, inspection rules, and property inputs live in separate config files:
 
-::: {.findings-list}
-- **Modular Scoring Rules:** Severity weights sit in an external table (currently HUD NSPIRE); adapting to other inspections only requires updating the scoring and sampling rules.
-- **Building Configuration:** Floor plan defining unit counts by type (studio, 1BR, 2BR) and each type's nature and count of potential defects (outlets, sinks, detectors, doors).
-- **Simulation Model Parameters:** Crew size, shift/overtime caps, transit delays, defect rates, and *min/typical/max* repair times and costs are sourced from a combination of web/AI research and on-the-ground maintenance experience.
+::: {.incremental .compact-list}
+
+- **Modular Scoring Rules** <br> [Severity weights sit in an external table (currently HUD NSPIRE); adapting to other inspections only requires updating the scoring and sampling rules.]{.bullet-desc}
+- **Building Configuration** <br> [Floor plan defining unit counts by type (studio, 1BR, 2BR) and each type's nature and count of potential defects (outlets, sinks, detectors, doors).]{.bullet-desc}
+- **Simulation Model Parameters** <br> [Crew size, shift/overtime caps, transit delays, defect rates, and *min/typical/max* repair times and costs are sourced from a combination of web/AI research and on-the-ground maintenance experience.]{.bullet-desc}
+
 :::
 
-::: {.callout-box}
-**Site-specific updates:** Floor plans and model parameters can be edited directly in the config files for any property; automated calibration from historical work-order records is a potential future upgrade.
+::: {.ideas-bar .fragment}
+[**Site-specific updates:**]{.accent-blue} Floor plans and model parameters can be edited directly in the config files for any property; automated calibration from historical work-order records is a potential future upgrade.
 :::
 
 ## Appendix: How to Interpret Results {visibility="uncounted"}
 
 These simulations are designed as an operational planning tool rather than a point-score forecast:
 
-::: {.findings-list}
-- **Probabilities Over Single Scores:** Random unit sampling and daily wear prevent forecasting an exact score (81 vs. 86); instead, the simulator estimates pass odds, likely score ranges, and worst-case risk.
-- **Cliffs Over Exact Numbers:** Even with approximate inputs, sensitivity sweeps reliably locate *where operational cliffs sit* (notice windows, staffing surges, post-prep decay) and *which factors shift risk most*.
-- **Baseline Rules of Thumb:** Current runs provide practical planning ranges from configured estimates; a potential future upgrade would ingest historical work-order data to empirically calibrate defect rates and repair times.
+::: {.incremental .compact-list}
+
+- **Probabilities Over Single Scores** <br> [Random unit sampling and daily wear prevent forecasting an exact score (81 vs. 86); instead, the simulator estimates pass odds, likely score ranges, and worst-case risk.]{.bullet-desc}
+- **Cliffs Over Exact Numbers** <br> [Even with approximate inputs, sensitivity sweeps reliably locate *where operational cliffs sit* (notice windows, staffing surges, post-prep decay) and *which factors shift risk most*.]{.bullet-desc}
+- **Baseline Rules of Thumb** <br> [Current runs provide practical planning ranges from configured estimates; a potential future upgrade would ingest historical work-order data to empirically calibrate defect rates and repair times.]{.bullet-desc}
+
 :::
